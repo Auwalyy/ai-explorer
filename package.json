@@ -1,0 +1,22 @@
+{
+  "name": "ai-explorer-nigeria",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": { "node": ">=22.12" },
+  "workspaces": ["packages/*", "apps/*"],
+  "scripts": {
+    "dev": "tsx scripts/dev.ts",
+    "build": "npm run build -w @aen/api && npm run build -w @aen/web",
+    "typecheck": "concurrently -g \"tsc -p packages/tsconfig.json\" \"tsc -p apps/api\" \"tsc -p apps/web\"",
+    "lint": "eslint . --max-warnings 0",
+    "test": "vitest run",
+    "test:unit": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
+    "test:e2e": "playwright test",
+    "curriculum:validate": "tsx packages/curriculum/src/validate-cli.ts",
+    "seed": "npm run seed -w @aen/api",
+    "admin:create": "npm run admin:create -w @aen/api",
+    "ebooks:build": "tsx scripts/build-ebooks.ts"
+  }
+}

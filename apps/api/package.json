@@ -1,0 +1,14 @@
+{
+  "name": "@aen/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "node build.mjs",
+    "start": "node dist/server.mjs",
+    "seed": "tsx src/scripts/seed.ts",
+    "admin:create": "tsx src/scripts/create-admin.ts",
+    "reconcile": "tsx src/scripts/reconcile.ts"
+  }
+}
