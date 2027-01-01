@@ -1,12 +1,12 @@
 'use client';
 import { zodResolver } from '@hookform/resolvers/zod';
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { forgotSchema, learnerLoginSchema, loginSchema, passwordSchema, registerSchema, type RegisterInput } from '@aen/shared';
-import { api, message, resetCache, useApi } from '@/lib/api';
+import { api, enter, message, resetCache, useApi } from '@/lib/api';
 import { applyErrors } from '@/lib/forms';
 import type { Me, UserView } from '@/lib/types';
 import { Tila } from '../art';
@@ -17,13 +17,13 @@ const safeNext = (v: string | null) => (v && /^\/(?![/\\])[\w\-/?=&%.]*$/.test(v
 const link = 'font-semibold underline decoration-lamp decoration-2 underline-offset-4';
 
 export function LoginForm() {
-  const q = useSearchParams(), r = useRouter();
+  const q = useSearchParams();
   const next = safeNext(q.get('next'));
   const [failed, setFailed] = useState('');
   const f = useForm({ resolver: zodResolver(loginSchema), defaultValues: { email: '', password: '' } });
   return <><h1 className="display-2">Parent sign-in</h1><p className="mt-2 text-muted">Is this for a child? <Link className={link} href="/play">Go to explorer sign-in</Link>.</p>
     {q.get('reset') && <Notice tone="good" className="mt-5">Your password is changed. Sign in with the new one.</Notice>}
-    <form noValidate className="mt-7 space-y-5" onSubmit={f.handleSubmit(async (d) => { setFailed(''); try { const { user } = await api<{ user: UserView }>('/auth/login', { body: d }); await resetCache(); r.push(user.role === 'parent' ? (next ?? '/parent/dashboard') : '/admin'); } catch (e) { setFailed(applyErrors(e, f.setError)); } })}>
+    <form noValidate className="mt-7 space-y-5" onSubmit={f.handleSubmit(async (d) => { setFailed(''); try { const { user } = await api<{ user: UserView }>('/auth/login', { body: d }); enter(user.role === 'parent' ? (next ?? '/parent/dashboard') : '/admin'); } catch (e) { setFailed(applyErrors(e, f.setError)); } })}>
       <Field label="Email address" error={f.formState.errors.email?.message}><input className={inputClass} type="email" autoComplete="email" {...f.register('email')} /></Field>
       <Field label="Password" error={f.formState.errors.password?.message}><input className={inputClass} type="password" autoComplete="current-password" {...f.register('password')} /></Field>
       {failed && <Notice tone="bad">{failed}</Notice>}<Button type="submit" className="w-full" busy={f.formState.isSubmitting}>Sign in</Button>
@@ -47,12 +47,12 @@ export function RegisterForm() {
 }
 
 export function LearnerLogin() {
-  const r = useRouter(); const [failed, setFailed] = useState('');
+  const [failed, setFailed] = useState('');
   const { data: me } = useApi<Me>('/auth/me');
   const f = useForm({ resolver: zodResolver(learnerLoginSchema), defaultValues: { username: '', pin: '' } });
   return <><Tila className="w-20 lg:hidden" /><h1 className="display-2 mt-4 lg:mt-0">Hello, explorer</h1><p className="mt-2 text-muted">Your parent or guardian has your explorer name.</p>
     {me?.kind === 'learner' && <Notice className="mt-5"><Link className={link} href="/learn/dashboard">Keep going as {me.child.displayName}</Link></Notice>}
-    <form noValidate className="mt-7 space-y-5" onSubmit={f.handleSubmit(async (d) => { setFailed(''); try { await api('/auth/learner-login', { body: d }); await resetCache(); r.push('/learn/dashboard'); } catch (e) { setFailed(message(e)); } })}>
+    <form noValidate className="mt-7 space-y-5" onSubmit={f.handleSubmit(async (d) => { setFailed(''); try { await api('/auth/learner-login', { body: d }); enter('/learn/dashboard'); } catch (e) { setFailed(message(e)); } })}>
       <Field label="Explorer name" hint="For example, bright-kite-4821." error={f.formState.errors.username?.message}><input className={inputClass} autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="username" {...f.register('username')} /></Field>
       <Field label="PIN" error={f.formState.errors.pin?.message}><input className={`${inputClass} font-mono text-2xl tracking-[0.4em]`} type="password" inputMode="numeric" maxLength={6} autoComplete="current-password" {...f.register('pin')} /></Field>
       {failed && <Notice tone="bad">{failed}</Notice>}<Button type="submit" look="lamp" className="w-full" busy={f.formState.isSubmitting}>Start learning</Button>
@@ -66,10 +66,10 @@ export function ForgotForm() {
   return <><h1 className="display-2">Reset your password</h1><p className="mt-2 text-muted">We will email you a link.</p><form noValidate className="mt-7 space-y-5" onSubmit={f.handleSubmit(async (d) => { try { await api('/auth/forgot-password', { body: d }); setSent(true); } catch (e) { setFailed(message(e)); } })}><Field label="Email address" error={f.formState.errors.email?.message}><input className={inputClass} type="email" autoComplete="email" {...f.register('email')} /></Field>{failed && <Notice tone="bad">{failed}</Notice>}<Button type="submit" className="w-full" busy={f.formState.isSubmitting}>Send the link</Button></form></>;
 }
 export function ResetForm() {
-  const token = useSearchParams().get('token') ?? '', r = useRouter(); const [failed, setFailed] = useState('');
+  const token = useSearchParams().get('token') ?? ''; const [failed, setFailed] = useState('');
   const f = useForm({ resolver: zodResolver(z.object({ password: passwordSchema })), defaultValues: { password: '' } });
   if (!token) return <Notice tone="bad" title="This link is incomplete">Open the link from your email again, or <Link className={link} href="/forgot-password">ask for a new one</Link>.</Notice>;
-  return <><h1 className="display-2">Choose a new password</h1><p className="mt-2 text-muted">Every device will be signed out.</p><form noValidate className="mt-7 space-y-5" onSubmit={f.handleSubmit(async (d) => { try { await api('/auth/reset-password', { body: { ...d, token } }); await resetCache(); r.push('/login?reset=1'); } catch (e) { setFailed(applyErrors(e, f.setError)); } })}><Field label="New password" hint="At least 10 characters." error={f.formState.errors.password?.message}><input className={inputClass} type="password" autoComplete="new-password" {...f.register('password')} /></Field>{failed && <Notice tone="bad">{failed}</Notice>}<Button type="submit" className="w-full" busy={f.formState.isSubmitting}>Save password</Button></form></>;
+  return <><h1 className="display-2">Choose a new password</h1><p className="mt-2 text-muted">Every device will be signed out.</p><form noValidate className="mt-7 space-y-5" onSubmit={f.handleSubmit(async (d) => { try { await api('/auth/reset-password', { body: { ...d, token } }); enter('/login?reset=1'); } catch (e) { setFailed(applyErrors(e, f.setError)); } })}><Field label="New password" hint="At least 10 characters." error={f.formState.errors.password?.message}><input className={inputClass} type="password" autoComplete="new-password" {...f.register('password')} /></Field>{failed && <Notice tone="bad">{failed}</Notice>}<Button type="submit" className="w-full" busy={f.formState.isSubmitting}>Save password</Button></form></>;
 }
 export function VerifyEmail() {
   const token = useSearchParams().get('token') ?? '';

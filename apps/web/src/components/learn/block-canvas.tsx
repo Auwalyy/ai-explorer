@@ -9,7 +9,7 @@ export default function BlockCanvas({ groups, saved, onChange, onHandle }: { gro
   useEffect(() => { cb.current = onChange; }, [onChange]);
   useEffect(() => {
     const small = window.matchMedia('(max-width: 700px)').matches;
-    const ws = Blockly.inject(host.current!, { toolbox: toolbox(first.current.groups) as never, renderer: 'zelos', theme, media: '/blockly-media/', trashcan: true, sounds: false, horizontalLayout: small, toolboxPosition: small ? 'end' : 'start', zoom: { controls: !small, pinch: true, startScale: small ? 0.68 : 0.82, maxScale: 1.4, minScale: 0.45 }, move: { scrollbars: true, drag: true, wheel: false } });
+    const ws = Blockly.inject(host.current!, { toolbox: toolbox(first.current.groups) as never, renderer: 'zelos', theme, media: '/blockly-media/', trashcan: true, /* no list of deleted blocks: its empty scrollbar covers the corner */ maxTrashcanContents: 0, sounds: false, horizontalLayout: small, toolboxPosition: small ? 'end' : 'start', zoom: { controls: !small, pinch: true, startScale: small ? 0.68 : 0.82, maxScale: 1.4, minScale: 0.45 }, move: { scrollbars: true, drag: true, wheel: false } });
     const at: { ids: Record<string, string> } = { ids: {} };
     const load = (s: Saved) => { Blockly.Events.disable(); try { Blockly.serialization.workspaces.load(s, ws); } catch { ws.clear(); Blockly.serialization.workspaces.load(START, ws); } finally { Blockly.Events.enable(); } if (!ws.getTopBlocks().some((b) => b.type === 'aen_start')) Blockly.serialization.blocks.append({ type: 'aen_start', x: 24, y: 24, deletable: false } as never, ws); at.ids = toProgram(ws).ids; };
     load(first.current.saved?.blocks ? first.current.saved : START);

@@ -1,0 +1,42 @@
+name: CI
+on: { push: { branches: [main] }, pull_request: {} }
+permissions: { contents: read }
+concurrency: { group: "ci-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npx -w @aen/web next typegen
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run curriculum:validate
+      - run: npm test
+      - run: npm audit --omit=dev --audit-level=high
+  e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+        env: { API_INTERNAL_URL: "http://127.0.0.1:4210" }
+      - run: npm run test:e2e
+        env: { WEB_MODE: start }
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: playwright-report, path: playwright-report, retention-days: 7 }
+  images:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f infrastructure/api.Dockerfile -t api .
+      - run: docker build -f infrastructure/web.Dockerfile -t web .

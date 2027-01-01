@@ -2,12 +2,12 @@ import { expect, test } from '@playwright/test';
 import { isInteractive, STAGES } from '@aen/shared';
 import { loadCurriculum } from '@aen/curriculum';
 import { FINISHED_PROJECTS, solveBlock, solveQuestion } from '../helpers/solve';
-import { buy, call, emailLink, launch, makeChild, makeParent, PASSWORD, PIN, unique } from './helpers';
+import { buy, call, clearLimits, emailLink, launch, makeChild, makeParent, PASSWORD, PIN, unique } from './helpers';
 import { answer, complete, openPart } from './solve-ui';
 const { lessons, quizzes } = loadCurriculum();
 
 test('a parent registers, pays, adds a child, and the child finishes a lesson', async ({ page }) => {
-  const email = unique('mum');
+  const email = unique('mum'); await clearLimits();
   await page.goto('/register');
   await page.getByLabel('Your name').fill('Ngozi Test'); await page.getByLabel('Email address').fill(email); await page.getByLabel('Password').fill(PASSWORD);
   await page.getByText('I am 18 or over').click(); await page.getByRole('checkbox', { name: /I accept the/ }).check();
@@ -20,12 +20,12 @@ test('a parent registers, pays, adds a child, and the child finishes a lesson', 
   await expect(page.getByText('₦25,000').first()).toBeVisible();
   await page.getByRole('button', { name: 'Continue to payment' }).click();
   await page.getByRole('button', { name: 'Approve payment' }).click();
-  await expect(page.getByText(/thank you|payment received|you’re in|paid/i).first()).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'The full course is open' })).toBeVisible();
 
   await page.goto('/parent/children');
   const form = page.locator('form', { has: page.getByLabel('Display name') });
   if (!(await form.isVisible().catch(() => false))) await page.getByRole('button', { name: /add|create/i }).first().click();
-  await page.getByLabel('Display name').fill('Tobi'); await page.getByLabel('Six-digit PIN').fill(PIN);
+  await page.getByRole('textbox', { name: 'Display name' }).fill('Tobi'); await page.getByLabel('Six-digit PIN').fill(PIN);
   for (const t of ['Create a learning profile', 'Keep records of lessons', 'Store the projects']) await page.getByRole('checkbox', { name: new RegExp(t) }).check();
   await page.getByLabel('Type your full name to sign').fill('Ngozi Test'); await page.getByLabel('Your account password').fill(PASSWORD);
   await page.getByRole('button', { name: 'Sign and create profile' }).click();
@@ -33,7 +33,7 @@ test('a parent registers, pays, adds a child, and the child finishes a lesson', 
   await expect(page.getByRole('heading', { name: 'Hello, Tobi' })).toBeVisible();
 
   // The handover ends the parent session on this device.
-  expect((await page.request.get('/api/v1/parent/overview')).status()).toBe(401);
+  expect((await page.request.get('/api/v1/parent/overview')).status()).toBe(403);
 
   await page.getByRole('link', { name: 'Start', exact: true }).click();
   const lesson = lessons[0]!, quiz = quizzes.find((q) => q.id === lesson.quizId)!;
@@ -88,4 +88,12 @@ test('finishing Level 1 earns a certificate anyone can check', async ({ page, br
   await expect(page.getByText('You earned a certificate!')).toBeVisible(); await page.getByRole('link', { name: 'See your certificate' }).click();
   await expect(page.getByRole('heading', { name: 'Amara' })).toBeVisible();
   const guest = await browser.newPage(); await guest.goto(page.url()); await expect(guest.getByText(/This is a genuine/)).toBeVisible(); await guest.close();
+});
+
+test('the storybook prints as a book: cover, one page for each chapter, and the lesson', async ({ page }) => {
+  await makeParent(page); const c = await makeChild(page); await launch(page, c.id);
+  const { project } = await call<{ project: { _id: string } }>(page.request, 'POST', '/learn/projects', { slug: 'ai-storybook', title: 'The lost drum', data: FINISHED_PROJECTS['ai-storybook'] });
+  await page.goto(`/learn/projects/${project._id}`); await page.getByRole('button', { name: 'Read my book' }).click(); await expect(page.getByRole('heading', { name: 'The lost drum' })).toBeVisible();
+  const pdf = (await page.pdf({ preferCSSPageSize: true, printBackground: true })).toString('latin1');
+  expect(pdf.match(/\/Type\s*\/Page\b(?!s)/g)).toHaveLength(5);
 });

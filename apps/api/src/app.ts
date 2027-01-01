@@ -18,7 +18,7 @@ export function createApp() {
   app.disable('x-powered-by');
   app.set('trust proxy', env.TRUST_PROXY);
   app.set('query parser', 'simple');
-  app.use(pinoHttp({ logger: log, autoLogging: { ignore: (r) => r.url?.startsWith('/health') ?? false }, serializers: { req: (r: { method: string; url: string; id: unknown }) => ({ id: r.id, method: r.method, path: r.url.split('?')[0] }) } }));
+  app.use(pinoHttp({ logger: log, autoLogging: { ignore: (r) => r.url?.startsWith('/health') ?? false }, serializers: { req: (r: { method: string; url: string; id: unknown }) => ({ id: r.id, method: r.method, path: r.url.split('?')[0] }), res: (r: { statusCode: number }) => ({ status: r.statusCode }) } }));
   app.use(helmet({ contentSecurityPolicy: { directives: { defaultSrc: ["'none'"], frameAncestors: ["'none'"] } }, hsts: isProd ? { maxAge: 63_072_000, includeSubDomains: true } : false }));
   app.get('/health/live', (_req, res) => { res.json({ status: 'ok' }); });
   app.get('/health/ready', (_req, res) => { const ok = mongoose.connection.readyState === 1; res.status(ok ? 200 : 503).json({ status: ok ? 'ok' : 'database unavailable' }); });

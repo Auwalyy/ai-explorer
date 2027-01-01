@@ -11,7 +11,7 @@ test('each role stays in its own area', async ({ page, browser }) => {
   const other = await browser.newPage({ baseURL: 'http://localhost:3210' }); await makeParent(other); expect((await other.request.get(`/api/v1/parent/children/${c.id}`)).status()).toBe(404); await other.close();
   await launch(page, c.id);
   for (const p of ['/parent/overview', `/parent/children/${c.id}`, '/admin/parents']) expect([401, 403], p).toContain((await page.request.get(`/api/v1${p}`)).status());
-  await page.goto('/learn/lessons/lesson-030'); await expect(page.getByText('Part of the full course')).toBeVisible();
+  await page.goto('/learn/lessons/lesson-030'); await expect(page.getByRole('heading', { name: 'Part of the full course' })).toBeVisible();
   await page.goto('/parent/dashboard'); await expect(page).toHaveURL(/\/login/);
 });
 test('requests from other sites are refused', async ({ request }) => {

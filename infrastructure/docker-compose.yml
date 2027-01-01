@@ -1,0 +1,24 @@
+# A local check of the production images. It is not a production setup: it has no TLS and uses development settings.
+#   docker compose -f infrastructure/docker-compose.yml up --build
+name: ai-explorer
+services:
+  mongo:
+    image: mongo:8
+    volumes: [mongo:/data/db]
+    healthcheck: { test: [CMD, mongosh, --quiet, --eval, "db.runCommand('ping').ok"], interval: 5s, retries: 20 }
+  api:
+    build: { context: .., dockerfile: infrastructure/api.Dockerfile }
+    command: sh -c "node dist/seed.mjs && node dist/server.mjs"
+    environment:
+      NODE_ENV: development
+      MONGODB_URI: mongodb://mongo:27017/ai-explorer
+      WEB_ORIGIN: http://localhost:3000
+      PAYMENTS_SANDBOX: "true"
+      PAYMENTS_PRIMARY: sandbox
+      STORAGE_LOCAL_DIR: /tmp/uploads
+    depends_on: { mongo: { condition: service_healthy } }
+  web:
+    build: { context: .., dockerfile: infrastructure/web.Dockerfile, args: { API_INTERNAL_URL: "http://api:4000", NEXT_PUBLIC_SITE_URL: "http://localhost:3000" } }
+    ports: ["3000:3000"]
+    depends_on: [api]
+volumes: { mongo: {} }

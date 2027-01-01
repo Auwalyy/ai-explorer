@@ -49,7 +49,7 @@ describe('consent and accounts', () => {
   it('requires an adult and accepted terms', () => expect(registerSchema.safeParse({ name: 'A B', email: 'a@b.ng', password: 'harmattan-lamp-77', isAdult: false, acceptTerms: true }).success).toBe(false));
 });
 describe('production environment', () => {
-  const ok = { NODE_ENV: 'production', SESSION_SECRET: 'x'.repeat(40), WEB_ORIGIN: 'https://example.com', EMAIL_PROVIDER: 'resend', RESEND_API_KEY: 'k', STORAGE_PROVIDER: 's3', S3_ENDPOINT: 'https://s', S3_BUCKET: 'b', S3_ACCESS_KEY_ID: 'i', S3_SECRET_ACCESS_KEY: 's', MONGODB_URI: 'mongodb://h/d' };
+  const ok = { NODE_ENV: 'production' as const, SESSION_SECRET: 'x'.repeat(40), WEB_ORIGIN: 'https://example.com', EMAIL_PROVIDER: 'resend', RESEND_API_KEY: 'k', STORAGE_PROVIDER: 's3', S3_ENDPOINT: 'https://s', S3_BUCKET: 'b', S3_ACCESS_KEY_ID: 'i', S3_SECRET_ACCESS_KEY: 's', MONGODB_URI: 'mongodb://h/d' };
   it('starts only with safe settings', () => {
     expect(() => parseEnv(ok)).not.toThrow();
     for (const bad of [{ PAYMENTS_SANDBOX: 'true' }, { PAYMENTS_PRIMARY: 'sandbox' }, { SESSION_SECRET: 'short' }, { WEB_ORIGIN: 'http://example.com' }, { EMAIL_PROVIDER: 'outbox' }, { STORAGE_PROVIDER: 'local' }, { MONGODB_URI: undefined }]) expect(() => parseEnv({ ...ok, ...bad })).toThrow();
@@ -68,5 +68,12 @@ describe('files, email and signatures', () => {
     expect(p.verifyWebhook(raw, { 'x-paystack-signature': sig })).toBe(true);
     expect(p.verifyWebhook(Buffer.from('{"event":"charge.success" }'), { 'x-paystack-signature': sig })).toBe(false);
     expect(p.verifyWebhook(raw, {})).toBe(false);
+  });
+});
+describe('.env.example', () => {
+  it('is complete enough to start the API', async () => {
+    const { parseEnv: read } = await import('node:util'), { readFileSync } = await import('node:fs');
+    const e = parseEnv(read(readFileSync('.env.example', 'utf8')) as never);
+    expect(e).toMatchObject({ PAYMENTS_SANDBOX: true, EMAIL_PROVIDER: 'outbox', STORAGE_PROVIDER: 'local', TRUST_PROXY: 1, WEB_ORIGIN: 'http://localhost:3000' });
   });
 });

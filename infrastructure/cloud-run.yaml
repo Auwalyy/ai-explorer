@@ -1,0 +1,49 @@
+# One service, two containers. Only the website receives traffic; the API listens inside the instance.
+# Replace every value in CAPITALS, then: gcloud run services replace infrastructure/cloud-run.yaml --region REGION
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: ai-explorer
+  annotations: { run.googleapis.com/ingress: all }
+spec:
+  template:
+    metadata:
+      annotations:
+        autoscaling.knative.dev/minScale: "1"
+        autoscaling.knative.dev/maxScale: "10"
+        # Email retries, payment checks and data retention run between requests, so the CPU stays on.
+        run.googleapis.com/cpu-throttling: "false"
+        run.googleapis.com/container-dependencies: '{"web":["api"]}'
+    spec:
+      serviceAccountName: ai-explorer@PROJECT_ID.iam.gserviceaccount.com
+      containerConcurrency: 80
+      containers:
+        - name: web
+          image: REGION-docker.pkg.dev/PROJECT_ID/ai-explorer/web:TAG
+          ports: [{ containerPort: 3000 }]
+          resources: { limits: { cpu: "1", memory: 512Mi } }
+          startupProbe: { httpGet: { path: /play, port: 3000 }, periodSeconds: 3, failureThreshold: 20 }
+        - name: api
+          image: REGION-docker.pkg.dev/PROJECT_ID/ai-explorer/api:TAG
+          env:
+            - { name: PORT, value: "4000" }
+            - { name: NODE_ENV, value: production }
+            - { name: WEB_ORIGIN, value: "https://YOUR-DOMAIN" }
+            - { name: NEXT_PUBLIC_BRAND_NAME, value: BRAND }
+            - { name: NEXT_PUBLIC_SUPPORT_EMAIL, value: "hello@YOUR-DOMAIN" }
+            - { name: TRUST_PROXY, value: "1" }
+            - { name: EMAIL_PROVIDER, value: resend }
+            - { name: EMAIL_FROM, value: "BRAND <hello@YOUR-DOMAIN>" }
+            - { name: PAYMENTS_PRIMARY, value: paystack }
+            - { name: STORAGE_PROVIDER, value: s3 }
+            - { name: S3_ENDPOINT, value: "https://storage.googleapis.com" }
+            - { name: S3_BUCKET, value: BUCKET }
+            - { name: S3_ACCESS_KEY_ID, valueFrom: { secretKeyRef: { name: s3-access-key-id, key: latest } } }
+            - { name: S3_SECRET_ACCESS_KEY, valueFrom: { secretKeyRef: { name: s3-secret-access-key, key: latest } } }
+            - { name: MONGODB_URI, valueFrom: { secretKeyRef: { name: mongodb-uri, key: latest } } }
+            - { name: SESSION_SECRET, valueFrom: { secretKeyRef: { name: session-secret, key: latest } } }
+            - { name: RESEND_API_KEY, valueFrom: { secretKeyRef: { name: resend-api-key, key: latest } } }
+            - { name: PAYSTACK_SECRET_KEY, valueFrom: { secretKeyRef: { name: paystack-secret-key, key: latest } } }
+          resources: { limits: { cpu: "1", memory: 512Mi } }
+          startupProbe: { httpGet: { path: /health/ready, port: 4000 }, periodSeconds: 3, failureThreshold: 20 }
+          livenessProbe: { httpGet: { path: /health/live, port: 4000 }, periodSeconds: 30 }

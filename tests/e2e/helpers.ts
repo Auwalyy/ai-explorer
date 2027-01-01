@@ -1,4 +1,6 @@
 import { expect, type APIRequestContext, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { MongoClient } from 'mongodb';
 import { CONSENT_SCOPES, CONSENT_VERSION } from '@aen/shared';
 const headers = { 'x-aen-client': 'web', origin: 'http://localhost:3210' };
 export const PASSWORD = 'orange drum river';
@@ -15,9 +17,15 @@ export async function emailLink(r: APIRequestContext, to: string, match: RegExp)
   await expect.poll(async () => { const { messages } = await call<{ messages: unknown[] }>(r, 'GET', `/dev/outbox?to=${encodeURIComponent(to)}`); link = match.exec(JSON.stringify(messages))?.[0] ?? ''; return link; }).not.toBe('');
   return link;
 }
+/** All tests share one address, so its sign-up limit is cleared. The limits themselves have integration tests. */
+export async function clearLimits() {
+  const db = new MongoClient(readFileSync('.data/e2e-db', 'utf8'));
+  try { await db.db().collection('ratelimits').deleteMany({}); } finally { await db.close(); }
+}
 /** A verified parent, signed in to this browser. */
 export async function makeParent(page: Page, email = unique('parent')) {
   const r = page.request;
+  await clearLimits();
   await call(r, 'POST', '/auth/register', { name: 'Ngozi Test', email, phone: '', password: PASSWORD, isAdult: true, acceptTerms: true, marketingOptIn: false });
   const link = await emailLink(r, email, /verify-email\?token=[\w-]+/);
   await call(r, 'POST', '/auth/verify-email', { token: link.split('token=')[1] });

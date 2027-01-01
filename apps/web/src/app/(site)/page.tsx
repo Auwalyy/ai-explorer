@@ -71,7 +71,7 @@ export default async function Home() {
       <section className="wrap grid items-center gap-10 py-16 sm:py-20 lg:grid-cols-2 lg:gap-16">
         <div><h2 className="display-2">You can see what they learned, not just that they logged in.</h2><p className="mt-4 text-lg text-muted">Your dashboard shows finished lessons, quiz results, growing skills and every project. Each lesson also gives you one question to ask at dinner.</p><ButtonLink href="/for-parents" look="quiet" className="mt-7">What parents can do</ButtonLink></div>
         <figure className="rounded-3xl bg-ink p-4 sm:p-6"><div className="rounded-2xl bg-white p-5 sm:p-6">
-          <div className="flex items-center justify-between"><p className="font-display text-xl font-bold">Zainab’s week</p><p className="text-muted">Level 2</p></div>
+          <div className="flex items-center justify-between"><p className="font-display text-xl font-bold">Example: Zainab’s week</p><p className="text-muted">Level 2</p></div>
           <div className="mt-4 space-y-4">{[['Clear instructions', 6, 9, 'zobo'], ['Logic', 3, 8, 'palm'], ['Critical thinking', 8, 12, 'adire']].map(([n, v, m, c]) => <div key={n as string}><div className="mb-1 flex justify-between"><span>{n}</span><span className="text-muted">{v} of {m} lessons</span></div><Meter value={v as number} max={m as number} label={n as string} colour={c as string} /></div>)}</div>
           <p className="mt-6 rounded-xl bg-lamp-soft p-4"><strong className="font-display">Ask tonight:</strong> How would you check whether an answer from an AI is true?</p>
         </div><figcaption className="mt-3 text-center text-[#d5dcf7]">Example with made-up information</figcaption></figure>

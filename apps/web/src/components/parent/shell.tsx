@@ -1,15 +1,15 @@
 'use client';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 import { Award, FolderOpen, LayoutDashboard, LineChart, LogOut, Receipt, Settings, Users } from 'lucide-react';
-import { api, message, resetCache } from '@/lib/api';
+import { api, enter, message } from '@/lib/api';
 import type { UserView } from '@/lib/types';
 import { Logo } from '../site/nav';
 import { Button, Notice } from '../ui';
 import { cx } from '@/lib/style';
 const NAV = [['/parent/dashboard', 'Overview', LayoutDashboard], ['/parent/children', 'Children', Users], ['/parent/progress', 'Progress', LineChart], ['/parent/projects', 'Projects', FolderOpen], ['/parent/certificates', 'Certificates', Award], ['/parent/purchases', 'Purchases', Receipt], ['/parent/settings', 'Settings', Settings]] as const;
-export function useSignOut(to = '/') { const r = useRouter(); return async () => { await api('/auth/logout', { method: 'POST' }); await resetCache(); r.push(to); }; }
+export function useSignOut(to = '/') { return async () => { await api('/auth/logout', { method: 'POST' }); enter(to); }; }
 export function ParentShell({ children }: { children: ReactNode }) {
   const path = usePathname(), out = useSignOut();
   return <div className="min-h-dvh bg-tint"><header className="no-print bg-white"><div className="wrap flex h-16 items-center justify-between"><Logo href="/parent/dashboard" /><button type="button" onClick={() => void out()} className="flex min-h-11 items-center gap-2 rounded-lg px-3 font-display font-medium hover:bg-tint"><LogOut className="size-5" aria-hidden />Sign out</button></div><nav aria-label="Parent area" className="wrap flex gap-1 overflow-x-auto border-t border-line [scrollbar-width:none]">{NAV.map(([h, t, I]) => { const on = path.startsWith(h); return <Link key={h} href={h} aria-current={on ? 'page' : undefined} className={cx('flex min-h-13 shrink-0 items-center gap-2 border-b-4 px-3 font-display font-medium', on ? 'border-lamp' : 'border-transparent text-muted hover:text-ink')}><I className="size-5" aria-hidden />{t}</Link>; })}</nav></header><main id="main" className="wrap py-8 sm:py-10">{children}</main></div>;

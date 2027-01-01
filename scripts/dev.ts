@@ -1,15 +1,18 @@
 /** One command for local work: database, seed, API and web. Data is kept in .data/db. Busy ports are skipped. */
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
-import { mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { resolve } from 'node:path';
 import { MongoMemoryServer } from 'mongodb-memory-server';
+
+// A temporary test database never reads local settings, so tests cannot touch real services.
+if (process.env.EPHEMERAL_DB !== 'true' && existsSync('.env')) process.loadEnvFile('.env');
 
 const free = (port: number) => new Promise<boolean>((r) => { const s = createServer().once('error', () => r(false)).once('listening', () => s.close(() => r(true))).listen(port); });
 const pick = async (from: number) => { for (let p = from; p < from + 50; p++) if (await free(p)) return p; throw new Error(`No free port near ${from}`); };
 
 const webPort = Number(process.env.WEB_PORT) || (await pick(3000)), apiPort = Number(process.env.API_PORT) || (await pick(4000));
-const env: NodeJS.ProcessEnv = { ...process.env, WEB_ORIGIN: `http://localhost:${webPort}`, API_INTERNAL_URL: `http://127.0.0.1:${apiPort}` };
+const env: NodeJS.ProcessEnv = { ...process.env, WEB_ORIGIN: `http://localhost:${webPort}`, API_INTERNAL_URL: `http://127.0.0.1:${apiPort}`, NEXT_PUBLIC_SITE_URL: `http://localhost:${webPort}` };
 env.PAYMENTS_SANDBOX ??= 'true';
 env.PAYMENTS_PRIMARY ??= env.PAYSTACK_SECRET_KEY ? 'paystack' : 'sandbox';
 let mongo: MongoMemoryServer | undefined;
@@ -20,8 +23,10 @@ if (!env.MONGODB_URI) {
   if (!temporary) mkdirSync(dbPath, { recursive: true });
   mongo = await MongoMemoryServer.create({ instance: { port, storageEngine: 'wiredTiger', dbName: 'ai-explorer', ...(temporary ? {} : { dbPath }) } });
   env.MONGODB_URI = `mongodb://127.0.0.1:${port}/ai-explorer`;
+  // The end-to-end tests reset the rate limits here. Written only for a temporary database.
+  if (temporary) { mkdirSync('.data', { recursive: true }); writeFileSync('.data/e2e-db', env.MONGODB_URI); }
 }
-const run = (args: string[], more: NodeJS.ProcessEnv = {}) => spawn('npm', args, { env: { ...env, ...more }, stdio: 'inherit', shell: true });
+const run = (args: string[], more: Record<string, string> = {}) => spawn('npm', args, { env: { ...env, ...more }, stdio: 'inherit', shell: true });
 const done = (p: ChildProcess) => new Promise<number>((r) => p.on('exit', (c) => r(c ?? 1)));
 if ((await done(run(['run', 'seed']))) !== 0) { await mongo?.stop({ doCleanup: false }); process.exit(1); }
 // A staff account for end-to-end tests, in the temporary database only.

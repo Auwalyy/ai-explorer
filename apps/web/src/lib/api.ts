@@ -30,4 +30,6 @@ export const useApi = <T,>(path: string | null, o: SWRConfiguration<T, ApiFailur
   useSWR<T, ApiFailure>(path, (p: string) => api<T>(p), { revalidateOnFocus: false, shouldRetryOnError: (e) => e.status === 0 || e.status >= 500, errorRetryCount: 3, ...o });
 export const refresh = (prefix: string) => globalMutate((k) => typeof k === 'string' && k.startsWith(prefix));
 export const resetCache = () => globalMutate(() => true, undefined, { revalidate: false });
+/** Use after the signed-in person changes. A full page load drops everything held for the person before, which matters on a shared phone. */
+export const enter = (path: string) => window.location.assign(new URL(path, window.location.origin).pathname + new URL(path, window.location.origin).search);
 export const message = (e: unknown) => (e instanceof Error ? e.message : 'Something went wrong. Please try again.');

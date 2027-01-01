@@ -1,10 +1,10 @@
 /** Everything brand-specific lives here and can be overridden by environment. */
-const env = (k: string): string | undefined => (typeof process === 'undefined' ? undefined : process.env[k]);
+// Written out in full because the web build replaces these names by exact text.
 export const brand = {
-  name: env('NEXT_PUBLIC_BRAND_NAME') || env('BRAND_NAME') || 'Fitila',
+  name: process.env.NEXT_PUBLIC_BRAND_NAME || 'Fitila',
   tagline: 'Light up what’s inside AI.',
   mascot: 'Tila',
-  supportEmail: env('NEXT_PUBLIC_SUPPORT_EMAIL') || env('SUPPORT_EMAIL') || 'support@example.com',
+  supportEmail: process.env.NEXT_PUBLIC_SUPPORT_EMAIL || 'support@example.com',
 };
 export const locale = { currency: 'NGN', timeZone: 'Africa/Lagos', language: 'en-NG' } as const;
 
