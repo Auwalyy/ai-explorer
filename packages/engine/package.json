@@ -4,5 +4,5 @@
   "private": true,
   "type": "module",
   "exports": { ".": "./src/index.ts", "./*": "./src/*.ts" },
-  "dependencies": { "@aen/shared": "*" }
+  "dependencies": { "@aen/shared": "*", "zod": "^4.6.7" }
 }

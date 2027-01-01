@@ -3,8 +3,13 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "engines": { "node": ">=22.12" },
-  "workspaces": ["packages/*", "apps/*"],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
   "scripts": {
     "dev": "tsx scripts/dev.ts",
     "build": "npm run build -w @aen/api && npm run build -w @aen/web",
@@ -18,5 +23,19 @@
     "seed": "npm run seed -w @aen/api",
     "admin:create": "npm run admin:create -w @aen/api",
     "ebooks:build": "tsx scripts/build-ebooks.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@types/node": "^26.6.12",
+    "@types/supertest": "^7.2.1",
+    "concurrently": "^10.1.0",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "mongodb-memory-server": "^12.1.0",
+    "supertest": "^7.3.2",
+    "tsx": "^4.23.18",
+    "typescript": "~6.0.0",
+    "typescript-eslint": "^8.79.0",
+    "vitest": "^5.1.2"
   }
 }
