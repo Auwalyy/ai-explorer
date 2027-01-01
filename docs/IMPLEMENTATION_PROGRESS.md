@@ -11,7 +11,7 @@ Last updated 01/01/2027. "Tested" means an automatic test exercises it and passe
 - **Playgrounds:** Python (isolated, time limit, 5 exercises) and blocks (mouse and touch)
 - **Payments:** prices, coupons, checkout, signed webhooks, repeated and missing webhooks, refunds, family places. Tested with a pretend provider and with imitated Paystack replies
 - **Admin:** analytics from real records, lesson and quiz editing, media, ebooks, parents, students, products, coupons, payments, refunds, certificates, support, settings, staff, audit log, four roles
-- **Quality:** 96 unit and integration tests, 28 browser tests, lesson checker, accessibility checks, no known vulnerable production packages (`npm audit`)
+- **Quality:** 99 unit and integration tests, 28 browser tests, lesson checker, accessibility checks, no known vulnerable production packages (`npm audit`)
 
 On an imitated slow phone (1.6 Mbit/s, processor 4 times slower) the home page showed its main content in 2.5 seconds at 314 KB. Since the illustrated redesign it downloads 387 KB; the slow-phone time has not been measured again.
 
@@ -27,7 +27,7 @@ On an imitated slow phone (1.6 Mbit/s, processor 4 times slower) the home page s
 
 ## Written but never run
 
-Container images, the Cloud Run file and the CI workflow. Docker and a cloud account were not available.
+Container images, the Cloud Run file, the CI workflow, and the Vercel and Render setup on those services. Docker and a cloud account were not available.
 
 ## Partly done
 

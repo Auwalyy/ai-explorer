@@ -23,6 +23,7 @@ Four staff roles (super, curriculum, support, finance) have separate permissions
 ## Requests
 
 - Zod checks every body. Database operators and prototype keys are refused anywhere in a request.
+- On Render the API has a public address, so it answers only requests carrying a secret shared with the website.
 - Cross-site writes are blocked by origin, `Sec-Fetch-Site` and a custom header. No CORS permission is given.
 - Limits are counted in the database, so they hold across several copies of the API.
 - Signed-in pages use a content policy with a fresh nonce. Public pages are pre-built, so their policy allows inline scripts from our own pages; they show no private data.
