@@ -5,16 +5,14 @@ import { code, hashPassword } from '../lib/crypto';
 import { Award, Certificate, Child, Consent, Coupon, Entitlement, Lesson, Payment, Product, Progress, Project, Quiz, QuizAttempt, Refund, Session, Ticket, User } from '../models';
 import { CERTIFICATE_TITLES, earnedSoFar } from '../services/learning';
 import { seed } from '../services/seed';
+import { DEMO_DOMAIN, DEMO_PASSWORD, DEMO_PIN, demoEmails as like } from './logins';
 import { solveBlock, solveQuestion } from './answers';
 
 /**
- * Made-up families for trying the product on a development database.
+ * Made-up families for trying the product.
  * Everything belongs to addresses ending in @demo.example, a name reserved for examples, so it can be found and replaced.
- * The API refuses to start in production while any of these accounts exist.
+ * The API refuses to start in production while any of them opens with the published password or PIN; scripts/seed-live.ts sets private ones.
  */
-export const DEMO_DOMAIN = '@demo.example';
-export const DEMO_PASSWORD = 'harmattan-lamp-77';
-export const DEMO_PIN = '482913';
 const DAY = 86_400_000;
 
 interface Kid { name: string; user: string; age: string; avatar: Avatar; level: LevelSlug; done: number; started?: boolean; weak?: number; projects?: ProjectSlug[]; drafts?: ProjectSlug[]; last: number; openNavigation?: boolean; readAloud?: boolean; paused?: boolean }
@@ -51,7 +49,6 @@ const PROJECTS: Record<ProjectSlug, { title: string; data: Record<string, unknow
   'mini-ai-agent': { title: 'Clean-up Day Planner', data: { goal: 'Plan a clean-up day for our street', problem: 'There is litter near the school gate and nobody is organising a clean-up', tools: ['notebook', 'messenger'], steps: [{ text: 'List the jobs that need doing', tool: 'notebook', approval: false }, { text: 'Write a message to the neighbours', tool: 'notebook', approval: false }, { text: 'Send the message', tool: 'messenger', approval: true }], rules: ['Never share names or addresses', 'Stop and ask if something is not clear'], stopAfter: 10, review: 'I added a rule that a person must approve the message before it is sent, because an agent could send something wrong to a lot of people at once.' } },
 };
 
-const like = { $regex: `${DEMO_DOMAIN.replace('.', '\\.')}$` };
 export const demoExists = () => User.exists({ email: like });
 /** Removes only what an earlier run of this script created. */
 export async function clearDemo() {
@@ -67,11 +64,11 @@ const times = (created: Date, updated = created) => ({ createdAt: created, updat
 /** Keeps the dates given here instead of stamping everything with today. */
 const keep = { timestamps: false } as never;
 
-export async function seedDemo() {
+export async function seedDemo({ password = DEMO_PASSWORD, pin = DEMO_PIN, live = false } = {}) {
   if (process.env.NODE_ENV === 'production') throw new Error('Demo data is for development only.');
   if (!(await Lesson.exists({}))) await seed();
   await clearDemo();
-  const [lessons, quizList, products, passwordHash, pinHash] = await Promise.all([Lesson.find({ status: 'published' }).sort({ number: 1 }).lean(), Quiz.find().lean(), Product.find().lean(), hashPassword(DEMO_PASSWORD), hashPassword(DEMO_PIN)]);
+  const [lessons, quizList, products, passwordHash, pinHash] = await Promise.all([Lesson.find({ status: 'published' }).sort({ number: 1 }).lean(), Quiz.find().lean(), Product.find().lean(), hashPassword(password), hashPassword(pin)]);
   const quizzes = new Map(quizList.map((q) => [q.id, q])), oid = () => new mongoose.Types.ObjectId();
   const users: object[] = [], kids: object[] = [], consents: object[] = [], payments: object[] = [], entitlements: object[] = [], refunds: object[] = [], progress: object[] = [], attempts: object[] = [], projects: object[] = [], people: { id: Types.ObjectId; parentId: Types.ObjectId; kid: Kid; from: number }[] = [];
   const staff = new Map<StaffRole, Types.ObjectId>();
@@ -84,8 +81,8 @@ export async function seedDemo() {
     let entitlementId: Types.ObjectId | null = null;
     if (buy) {
       const p = products.find((x) => x.slug === buy)!, paymentId = oid(), when = at(f.paidDaysAgo ?? Math.max(0, f.joined - 1), 11), discountKobo = f.coupon ? Math.floor(p.priceKobo / 10) : 0, amountKobo = p.priceKobo - discountKobo;
-      const status = f.refund ? 'refunded' : f.failed ? 'failed' : f.pending ? 'pending' : 'paid';
-      payments.push({ _id: paymentId, reference: `AEN-DEMO-${String(n + 1).padStart(4, '0')}`, parentId, provider: 'sandbox', product: { slug: p.slug, name: p.name, learnerCount: p.learnerCount, listPriceKobo: p.priceKobo }, amountKobo, discountKobo, currency: 'NGN', ...(f.coupon ? { couponCode: f.coupon, couponCounted: true } : {}), status, ...(f.plan ? { paidAt: when, fulfilledAt: when, providerTransactionId: `demo-${n + 1}` } : {}), ...(f.failed ? { failureReason: 'The bank declined the card (example)' } : {}), ...times(when) });
+      const status = f.refund ? 'refunded' : f.failed ? 'failed' : f.pending ? (live ? 'failed' : 'pending') : 'paid';
+      payments.push({ _id: paymentId, reference: `AEN-DEMO-${String(n + 1).padStart(4, '0')}`, parentId, provider: 'sandbox', product: { slug: p.slug, name: p.name, learnerCount: p.learnerCount, listPriceKobo: p.priceKobo }, amountKobo, discountKobo, currency: 'NGN', ...(f.coupon ? { couponCode: f.coupon, couponCounted: true } : {}), status, ...(f.plan ? { paidAt: when, fulfilledAt: when, providerTransactionId: `demo-${n + 1}` } : {}), ...(f.failed ? { failureReason: 'The bank declined the card (example)' } : f.pending && live ? { failureReason: 'Checkout was not completed (example)' } : {}), ...times(when) });
       if (f.plan) { const id = oid(); entitlements.push({ _id: id, parentId, paymentId, productSlug: p.slug, productName: p.name, learnerCount: p.learnerCount, status: f.refund ? 'refunded' : 'active', source: 'purchase', expiresAt: null, ...times(when) }); if (!f.refund) entitlementId = id; }
       if (f.refund) refunds.push({ paymentId, amountKobo, reason: 'Bought by mistake (example)', status: 'processed', requestedBy: staff.get('finance_admin'), providerRefundId: 'demo-refund', ...times(at(33)) });
     }
@@ -116,7 +113,7 @@ export async function seedDemo() {
   await User.insertMany(users, keep);
   await Child.insertMany(kids, keep);
   await Promise.all([Consent.insertMany(consents, keep), Payment.insertMany(payments, keep), Entitlement.insertMany(entitlements, keep), Refund.insertMany(refunds, keep), Progress.insertMany(progress, keep), QuizAttempt.insertMany(attempts, keep), Project.insertMany(projects, keep),
-    Coupon.create({ code: 'DEMO10', type: 'percent', value: 10, maxUses: 100, usedCount: 1 }),
+    Coupon.create({ code: 'DEMO10', type: 'percent', value: 10, maxUses: 100, usedCount: 1, active: !live }),
     Ticket.insertMany([
       { reference: 'DEMO-0001', name: 'Hauwa Garba', email: `hauwa${DEMO_DOMAIN}`, topic: 'general', message: 'Yusuf would like to skip a lesson he already knows. Is that possible?', status: 'open', ...times(at(1)) },
       { reference: 'DEMO-0002', name: 'Mrs Peters', email: `school${DEMO_DOMAIN}`, topic: 'school', organisation: 'Example Primary School', learners: 40, message: 'Please send a quotation for two classes.', status: 'in-progress', notes: [{ by: 'Demo Support Admin', text: 'Quotation being prepared.', at: at(1) }], ...times(at(4)) },

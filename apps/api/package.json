@@ -9,6 +9,7 @@
     "start": "node dist/server.mjs",
     "seed": "tsx src/scripts/seed.ts",
     "seed:demo": "tsx src/scripts/seed-demo.ts",
+    "seed:live": "tsx src/scripts/seed-live.ts",
     "admin:create": "tsx src/scripts/create-admin.ts",
     "reconcile": "tsx src/scripts/reconcile.ts"
   },

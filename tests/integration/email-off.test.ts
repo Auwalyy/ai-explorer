@@ -20,6 +20,9 @@ it('lets a parent start without email, and says plainly that links cannot be sen
   expect((await c.get('/auth/me')).body.user.emailVerified).toBe(false);
   env.EMAIL_PROVIDER = 'off';
 });
+it('ignores a slash at the end of WEB_ORIGIN', () => {
+  expect(parseEnv({ NODE_ENV: 'test', WEB_ORIGIN: 'https://x.example/' }).WEB_ORIGIN).toBe('https://x.example');
+});
 it('accepts email off in production, but not the development outbox', () => {
   const ok = { NODE_ENV: 'production' as const, MONGODB_URI: 'mongodb://x/y', WEB_ORIGIN: 'https://x.example', SESSION_SECRET: 'r'.repeat(40), STORAGE_PROVIDER: 'off' };
   expect(parseEnv({ ...ok, EMAIL_PROVIDER: 'off' }).EMAIL_PROVIDER).toBe('off');

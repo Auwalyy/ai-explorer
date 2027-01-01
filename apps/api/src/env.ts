@@ -11,7 +11,7 @@ const schema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().default(4100),
   MONGODB_URI: z.string().default('mongodb://127.0.0.1:27018/ai-explorer'),
-  WEB_ORIGIN: z.url().default('http://localhost:3000'),
+  WEB_ORIGIN: z.url().default('http://localhost:3000').transform((v) => new URL(v).origin), // browsers send it without a slash at the end
   /** Mixed into stored token and IP hashes. */
   SESSION_SECRET: z.string().default('dev-only-secret-change-me-please-0000'),
   TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(1),

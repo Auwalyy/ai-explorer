@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
-import { DEMO_DOMAIN, DEMO_PASSWORD, DEMO_PIN, seedDemo } from '../demo/seed-demo';
+import { DEMO_DOMAIN, DEMO_PASSWORD, DEMO_PIN } from '../demo/logins';
+import { seedDemo } from '../demo/seed-demo';
 import { env } from '../env';
 // Development only. Running it again puts the demo families back to how they started.
 if (env.NODE_ENV === 'production') { console.error('Demo data is for development only.'); process.exit(1); }

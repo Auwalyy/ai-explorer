@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, expect, it } from 'vitest';
-import { DEMO_DOMAIN, DEMO_PASSWORD, DEMO_PIN, seedDemo } from '../../apps/api/src/demo/seed-demo';
-import { Certificate, Child, Progress, User } from '../../apps/api/src/models';
+import { DEMO_DOMAIN, DEMO_PASSWORD, DEMO_PIN, hasPublicLogin } from '../../apps/api/src/demo/logins';
+import { clearDemo, seedDemo } from '../../apps/api/src/demo/seed-demo';
+import { Certificate, Child, Coupon, Payment, Progress, User } from '../../apps/api/src/models';
 import { client, startDb, stopDb } from '../helpers/app';
 beforeAll(async () => { await startDb('demo'); await seedDemo(); }, 60_000);
 afterAll(stopDb);
@@ -23,6 +24,20 @@ it('replaces only its own records when run again', async () => {
   const before = await Promise.all([User.countDocuments(), Child.countDocuments(), Progress.countDocuments(), Certificate.countDocuments()]);
   await seedDemo();
   expect(await Promise.all([User.countDocuments(), Child.countDocuments(), Progress.countDocuments(), Certificate.countDocuments()])).toEqual(before);
+});
+it('gives the live site private logins, and the startup check tells the two apart', async () => {
+  expect(await hasPublicLogin()).toBe(true);
+  await seedDemo({ password: 'a-private-passphrase', pin: '135790', live: true });
+  expect(await hasPublicLogin()).toBe(false);
+  const email = `super${DEMO_DOMAIN}`;
+  await client().post('/auth/login', { email, password: DEMO_PASSWORD }).expect(401);
+  await client().post('/auth/login', { email, password: 'a-private-passphrase' }).expect(200);
+  await client().post('/auth/learner-login', { username: 'bright-kite-1002', pin: '135790' }).expect(200);
+  // Nothing a real customer or the payment checks could trip over.
+  expect((await Coupon.findOne({ code: 'DEMO10' }))?.active).toBe(false);
+  expect(await Payment.countDocuments({ status: 'pending' })).toBe(0);
+  await clearDemo();
+  expect(await User.find().distinct('email')).toEqual(['real@example.com']);
 });
 it('refuses to run in production', async () => {
   Object.assign(process.env, { NODE_ENV: 'production' });

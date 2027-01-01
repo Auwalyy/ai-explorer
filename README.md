@@ -42,7 +42,9 @@ This fills a development database with 12 made-up families, 13 learners, project
 
 Password for parents and staff: `harmattan-lamp-77`. PIN for learners: `482913`.
 
-These passwords are public, so **never load demo data into the live database**. The script refuses to run in production, and the API refuses to start in production if it finds a demo account.
+These passwords are public, so `npm run seed:demo` is for development only, and the API refuses to start in production if they open any account.
+
+For a trial of the live site, `npm run seed:live` loads the same families into the `explorerkids` database with a private password and PIN, kept in `.data/live-test-logins.json` on your computer. Their example payments count in the admin figures, so run `npm run seed:live -- --remove` before real families join.
 
 ## Check it
 
