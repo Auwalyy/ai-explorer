@@ -224,7 +224,7 @@ export const lessons: LessonSource[] = [
       },
       {
         id: 'measure', stage: 'understand', type: 'richText',
-        body: 'To sort things, a machine needs a **feature**. A feature is something it can measure or check, such as weight, width or colour.\n\nNext it needs a **rule** that uses the feature. One simple kind of rule is a *dividing line*:\n\n- below the line, go in box A\n- on or above the line, go in box B\n\nPutting things into groups like this is called **classification**. A bank note counter does it. So does Grandma when she separates good beans from bad ones.',
+        body: 'To sort things, a machine needs a **feature**. A feature is something it can measure or check, such as weight, width or colour.\n\nNext it needs a **rule** that uses the feature. One simple kind of rule is a *dividing line*:\n\n- below the line, go in box A\n- on or above the line, go in box B\n\nPutting things into groups like this is called **classification**. A coin-sorting machine does it. So does Grandma when she separates good beans from bad ones.',
       },
       {
         id: 'good-feature', stage: 'understand', type: 'multipleChoice',
@@ -314,51 +314,51 @@ export const lessons: LessonSource[] = [
   },
   {
     number: 9,
-    description: 'What is a zuzu? Nobody will tell you. Work it out from examples, the way a learning machine does.',
+    description: 'What is a wuzzle? Nobody will tell you. Work it out from examples, the way a learning machine does.',
     objectives: ['Work out a hidden rule from labelled examples', 'Explain the difference between writing a rule and learning one', 'Show how poor examples can teach the wrong rule'],
     skills: ['ai-literacy', 'logic', 'data'],
     blocks: [
       {
-        id: 'zuzu-puzzle', stage: 'discover', type: 'richText',
-        body: 'Zuzu is a made-up word. Here are six clues.\n\n**These are zuzus**\n\n- a blue cup with a handle\n- a red bucket with a handle\n- a green bag with a handle\n\n**These are not zuzus**\n\n- a blue ball\n- a red plate\n- a green stool\n\nNo one will tell you what the word means. Study the clues and make up your mind before you scroll on.',
+        id: 'wuzzle-puzzle', stage: 'discover', type: 'richText',
+        body: 'Wuzzle is a made-up word. Here are six clues.\n\n**These are wuzzles**\n\n- a blue cup with a handle\n- a red bucket with a handle\n- a green bag with a handle\n\n**These are not wuzzles**\n\n- a blue ball\n- a red plate\n- a green stool\n\nNo one will tell you what the word means. Study the clues and make up your mind before you scroll on.',
       },
       {
-        id: 'zuzu-idea', stage: 'discover', type: 'multipleChoice',
+        id: 'wuzzle-idea', stage: 'discover', type: 'multipleChoice',
         question: 'Which idea fits all six clues?',
-        options: [{ id: 'colour', text: 'A zuzu is something blue' }, { id: 'hold', text: 'A zuzu is something you can carry in one hand' }, { id: 'handle', text: 'A zuzu is something with a handle' }],
+        options: [{ id: 'colour', text: 'A wuzzle is something blue' }, { id: 'hold', text: 'A wuzzle is something you can carry in one hand' }, { id: 'handle', text: 'A wuzzle is something with a handle' }],
         answer: 'handle',
-        explanation: 'Every zuzu has a handle and none of the others do. Blue fails because the ball is blue. “Carry in one hand” fails because you can carry a ball or a plate that way too.',
-        hints: ['Test each idea on the things that are not zuzus.'],
+        explanation: 'Every wuzzle has a handle and none of the others do. Blue fails because the ball is blue. “Carry in one hand” fails because you can carry a ball or a plate that way too.',
+        hints: ['Test each idea on the things that are not wuzzles.'],
       },
       {
         id: 'machine-learning', stage: 'understand', type: 'richText',
         body: 'Nobody gave you the rule. You found it by comparing **labelled examples**. That is the main idea behind **machine learning**, a kind of AI in which a computer finds patterns in examples instead of being given every rule.\n\nThere is a big difference in size. You needed six clues. A real system may need thousands or even millions. You also brought along everything you already know about cups and buckets. A computer starts without any of that.\n\nLooking for the pattern is called **training**. What the computer has at the end is called a **model**.',
       },
       {
-        id: 'zuzu-words', stage: 'understand', type: 'glossary',
+        id: 'wuzzle-words', stage: 'understand', type: 'glossary',
         terms: [
           { term: 'Machine learning', meaning: 'Building a computer system by letting it find patterns in examples.' },
-          { term: 'Label', meaning: 'The right answer attached to an example, like “zuzu” or “not zuzu”.' },
+          { term: 'Label', meaning: 'The right answer attached to an example, like “wuzzle” or “not wuzzle”.' },
           { term: 'Training', meaning: 'The stage when the computer adjusts itself to fit the examples.' },
           { term: 'Model', meaning: 'What training produces. It is used to make predictions about new things.' },
         ],
       },
       {
-        id: 'zuzu-test', stage: 'experiment', type: 'simulation', title: 'Is it a zuzu?',
+        id: 'wuzzle-test', stage: 'experiment', type: 'simulation', title: 'Is it a wuzzle?',
         instructions: 'You have been trained. Now for the test: seven things you have **not** seen before. Label each one using only the rule you found.',
         setup: {
           simulation: 'data-labelling',
           config: {
-            question: 'Zuzu or not a zuzu?',
-            labels: ['Zuzu', 'Not a zuzu'],
+            question: 'Wuzzle or not a wuzzle?',
+            labels: ['Wuzzle', 'Not a wuzzle'],
             items: [
-              { text: 'A black kettle with a handle', label: 'Zuzu', why: 'It has a handle. The new colour does not matter.' },
-              { text: 'A blue marble', label: 'Not a zuzu', why: 'There is no handle. Being blue is not enough.' },
-              { text: 'A round tray with smooth edges', label: 'Not a zuzu', why: 'Smooth edges mean there is nothing to hold it by.' },
-              { text: 'A yellow frying pan with a long handle', label: 'Zuzu', why: 'A long handle is still a handle.' },
-              { text: 'A cup whose handle has snapped off', label: 'Not a zuzu', why: 'It is a cup, but the handle has gone. The rule is about handles, not cups.' },
-              { text: 'A suitcase with a handle on top', label: 'Zuzu', why: 'It is much bigger than a cup, but size was never part of the rule.' },
-              { text: 'A green leaf', label: 'Not a zuzu', why: 'It shares a colour with the green bag, and nothing else.' },
+              { text: 'A black kettle with a handle', label: 'Wuzzle', why: 'It has a handle. The new colour does not matter.' },
+              { text: 'A blue marble', label: 'Not a wuzzle', why: 'There is no handle. Being blue is not enough.' },
+              { text: 'A round tray with smooth edges', label: 'Not a wuzzle', why: 'Smooth edges mean there is nothing to hold it by.' },
+              { text: 'A yellow frying pan with a long handle', label: 'Wuzzle', why: 'A long handle is still a handle.' },
+              { text: 'A cup whose handle has snapped off', label: 'Not a wuzzle', why: 'It is a cup, but the handle has gone. The rule is about handles, not cups.' },
+              { text: 'A suitcase with a handle on top', label: 'Wuzzle', why: 'It is much bigger than a cup, but size was never part of the rule.' },
+              { text: 'A green leaf', label: 'Not a wuzzle', why: 'It shares a colour with the green bag, and nothing else.' },
             ],
             targetAccuracy: 1,
           },
@@ -387,7 +387,7 @@ export const lessons: LessonSource[] = [
       },
       {
         id: 'bad-teacher', stage: 'reflect', type: 'reflection',
-        question: 'Suppose every zuzu you were shown had been red. What wrong rule might you have learned?',
+        question: 'Suppose every wuzzle you were shown had been red. What wrong rule might you have learned?',
         starters: ['I might have thought…'], minWords: 6,
       },
       {
@@ -400,11 +400,11 @@ export const lessons: LessonSource[] = [
       {
         id: 'q1', type: 'multipleChoice', question: 'What makes machine learning different from ordinary programming?',
         options: [{ id: 'a', text: 'The computer has no electricity' }, { id: 'b', text: 'The computer finds patterns in examples' }, { id: 'c', text: 'No people are involved at any point' }, { id: 'd', text: 'The computer never makes mistakes' }],
-        answer: 'b', explanation: 'In ordinary programming people write the rules. In machine learning the patterns come from examples, but people still choose and check those examples.', hints: ['How did you find out what a zuzu was?'],
+        answer: 'b', explanation: 'In ordinary programming people write the rules. In machine learning the patterns come from examples, but people still choose and check those examples.', hints: ['How did you find out what a wuzzle was?'],
       },
       {
-        id: 'q2', type: 'matching', prompt: 'Match the zuzu game to machine learning.',
-        pairs: [{ left: 'The six clues', right: 'Training examples' }, { left: 'The word “zuzu” beside a cup', right: 'A label' }, { left: 'The black kettle', right: 'A new item to test on' }],
+        id: 'q2', type: 'matching', prompt: 'Match the wuzzle game to machine learning.',
+        pairs: [{ left: 'The six clues', right: 'Training examples' }, { left: 'The word “wuzzle” beside a cup', right: 'A label' }, { left: 'The black kettle', right: 'A new item to test on' }],
         explanation: 'You learned from the clues, the word beside each one was its label, and the kettle checked what you had learned.', hints: ['Which one had you not seen while you were learning?'],
       },
       {
@@ -414,10 +414,10 @@ export const lessons: LessonSource[] = [
       },
       {
         id: 'q4', type: 'trueFalse', statement: 'A good test for a trained model uses examples that it has not seen before.', answer: true,
-        explanation: 'If you test it on old examples, it may only be repeating them. New examples show whether the pattern really works.', hints: ['Why did the zuzu test use a kettle and not the blue cup?'],
+        explanation: 'If you test it on old examples, it may only be repeating them. New examples show whether the pattern really works.', hints: ['Why did the wuzzle test use a kettle and not the blue cup?'],
       },
     ],
-    parentQuestion: 'How did you find out what a zuzu was when nobody told you the rule?',
+    parentQuestion: 'How did you find out what a wuzzle was when nobody told you the rule?',
   },
   {
     number: 10,

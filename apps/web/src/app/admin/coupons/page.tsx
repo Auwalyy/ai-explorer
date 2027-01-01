@@ -1,0 +1,16 @@
+'use client';
+import { useState } from 'react';
+import { Plus } from 'lucide-react';
+import { formatDate, formatNaira } from '@aen/shared';
+import { Act, FormDialog, Head, Table } from '@/components/admin/shell';
+import { Button, Failed, Field, inputClass, Loading, Pill } from '@/components/ui';
+import { api, useApi } from '@/lib/api';
+interface C { code: string; type: 'percent' | 'fixed'; value: number; maxUses: number | null; usedCount: number; expiresAt: string | null; active: boolean }
+const NEW = { code: '', type: 'percent' as 'percent' | 'fixed', value: '', maxUses: '', expiresAt: '' };
+export default function Page() {
+  const { data, error, mutate } = useApi<{ items: C[] }>('/admin/coupons'), [c, setC] = useState<typeof NEW | null>(null);
+  if (error && !data) return <Failed error={error} retry={() => void mutate()} />;
+  if (!data) return <Loading />;
+  return <><Head title="Coupons" action={<Button small onClick={() => setC(NEW)}><Plus className="size-4" aria-hidden />New coupon</Button>} /><Table caption="Coupons" rows={data.items} id={(x) => x.code} empty="No coupons yet." cols={[{ head: 'Code', cell: (x) => <span className="font-mono font-semibold">{x.code}</span> }, { head: 'Discount', cell: (x) => x.type === 'percent' ? `${x.value}%` : formatNaira(x.value) }, { head: 'Used', cell: (x) => `${x.usedCount}${x.maxUses ? ` of ${x.maxUses}` : ''}` }, { head: 'Ends', cell: (x) => x.expiresAt ? formatDate(x.expiresAt) : 'No end date' }, { head: 'Status', cell: (x) => <Pill colour={x.active ? 'palm' : 'zobo'}>{x.active ? 'On' : 'Off'}</Pill> }, { head: 'Action', cell: (x) => <Act run={async () => { await api(`/admin/coupons/${x.code}`, { method: 'PATCH', body: { active: !x.active } }); await mutate(); }}>{x.active ? 'Turn off' : 'Turn on'}</Act> }]} />
+    <FormDialog open={!!c} title="New coupon" submit="Create" onClose={() => setC(null)} save={async () => { const v = Number(c!.value); await api('/admin/coupons', { body: { code: c!.code, type: c!.type, value: c!.type === 'fixed' ? Math.round(v * 100) : v, maxUses: c!.maxUses ? Number(c!.maxUses) : null, expiresAt: c!.expiresAt ? `${c!.expiresAt}T23:59:59+01:00` : null, active: true, productSlugs: [] } }); await mutate(); }}>{c && <><Field label="Code"><input className={`${inputClass} uppercase`} value={c.code} onChange={(x) => setC({ ...c, code: x.target.value })} /></Field><div className="grid gap-4 sm:grid-cols-2"><Field label="Type"><select className={inputClass} value={c.type} onChange={(x) => setC({ ...c, type: x.target.value as 'fixed' })}><option value="percent">Percentage</option><option value="fixed">Naira amount</option></select></Field><Field label={c.type === 'percent' ? 'Percent off' : 'Naira off'}><input type="number" min={1} className={inputClass} value={c.value} onChange={(x) => setC({ ...c, value: x.target.value })} /></Field><Field label="Most uses (optional)"><input type="number" min={1} className={inputClass} value={c.maxUses} onChange={(x) => setC({ ...c, maxUses: x.target.value })} /></Field><Field label="Last day (optional)"><input type="date" className={inputClass} value={c.expiresAt} onChange={(x) => setC({ ...c, expiresAt: x.target.value })} /></Field></div></>}</FormDialog></>;
+}

@@ -116,7 +116,7 @@ export async function evaluateMilestones(child: ChildDoc) {
     activityCounts[type] = (activityCounts[type] ?? 0) + 1;
     if (sim) simulationCounts[sim] = (simulationCounts[sim] ?? 0) + 1;
   }
-  const earned = earnedAchievements({ completedLessons: progress.filter((p) => p.status === 'complete').map((p) => p.lessonNumber), activityCounts, simulationCounts, completedProjects: projects.map((p) => p.slug as ProjectSlug) }).filter((a) => !had.includes(a));
+  const earned = earnedAchievements({ completedLessons: progress.filter((p) => p.status === 'complete').map((p) => Number(p.lessonId.slice(7))), activityCounts, simulationCounts, completedProjects: projects.map((p) => p.slug as ProjectSlug) }).filter((a) => !had.includes(a));
   const dupOk = (e: { code?: number }) => { if (e.code !== 11000) throw e; return null; };
   for (const achievementId of earned) await Award.create({ childId: child._id, achievementId }).catch(dupOk);
   const certificates = [];

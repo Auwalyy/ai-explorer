@@ -280,6 +280,7 @@ export const lessons: LessonSource[] = [
         checklist: ["The behaviour rule is something I could check", "The “never” rule keeps the big choices with me", "It would still work for a completely different story"],
       },
       { id: 'opening', stage: 'create', type: 'reflection', question: "Now do the author's part. Write the first two sentences of a story, using ingredients you mixed earlier.", starters: ["Nobody at the station had ever…", "The bell rang again, and…"], minWords: 15 },
+      { id: 'my-line', stage: 'reflect', type: 'reflection', question: "Where would you draw the line between help with a story and somebody else writing it? Give one example from each side.", starters: ["Help would be…", "It stops being mine when…"], minWords: 10 },
       { id: 'talk', stage: 'reflect', type: 'parentDiscussion', question: "Tell a story together. The listener may only ask questions. Which question gave you the best idea?", tip: "“And then what did she want?” is a good one to start with." },
     ],
     quiz: [
@@ -367,6 +368,7 @@ export const lessons: LessonSource[] = [
         template: "{subject}, {place}, {light}, {view}, {style}.",
         checklist: ["Someone else could sketch it from my words", "The light suits the mood", "There are no real people in it"],
       },
+      { id: 'left-open', stage: 'reflect', type: 'reflection', question: "Which detail in your picture prompt would you happily leave for the tool to decide, and which one would spoil the picture if it came out wrong?", starters: ["I would not mind if…", "It has to have…"], minWords: 10 },
       { id: 'sketch', stage: 'reflect', type: 'parentDiscussion', question: "Read your picture prompt to a parent and ask them to sketch it. Which details did they have to invent?", tip: "Drawing skill does not matter. The gaps in the sketch show the gaps in the prompt." },
     ],
     quiz: [
@@ -431,6 +433,7 @@ export const lessons: LessonSource[] = [
         checklist: ["The two traits could pull against each other", "I could hear the speech habit in one line", "It says honestly that it is not a person"],
       },
       { id: 'three-lines', stage: 'create', type: 'reflection', question: "Write what your character says when it rains during their birthday party. Use the speech habit and at least one trait.", minWords: 12 },
+      { id: 'trait-choice', stage: 'reflect', type: 'reflection', question: "Why did you choose those two traits? Describe a scene where they would pull your character in different directions.", starters: ["The trouble would start when…"], minWords: 10 },
       { id: 'talk', stage: 'reflect', type: 'parentDiscussion', question: "Say a line as your character and let your family guess the traits. Then talk about how you can tell a warm-sounding character from a person who really cares.", tip: "A person can notice, remember and help. A character repeats a style." },
     ],
     quiz: [

@@ -1,0 +1,5 @@
+'use client';
+import { formatDateTime } from '@aen/shared';
+import { Head, List } from '@/components/admin/shell';
+interface L { _id: string; actorName: string; actorRole?: string; action: string; target?: string; meta?: Record<string, unknown>; createdAt: string }
+export default function Page() { return <><Head title="Audit log">Every change made by staff, and important account events. Entries cannot be edited here.</Head><List<L> path="/admin/audit-logs" caption="Audit log" search="Action or target" id={(l) => l._id} cols={() => [{ head: 'When', cell: (l) => <span className="whitespace-nowrap">{formatDateTime(l.createdAt)}</span> }, { head: 'Who', cell: (l) => l.actorName }, { head: 'Action', cell: (l) => <span className="font-mono">{l.action}</span> }, { head: 'Target', cell: (l) => <span className="break-all">{l.target}</span> }, { head: 'Details', cell: (l) => <span className="break-words text-base text-muted">{l.meta && Object.entries(l.meta).map(([k, v]) => `${k}: ${String(v)}`).join(', ')}</span> }]} /></>; }

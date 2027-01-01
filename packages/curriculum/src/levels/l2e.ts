@@ -1,3 +1,351 @@
 import type { LessonSource } from '../define';
 
-export const lessons: LessonSource[] = [];
+export const lessons: LessonSource[] = [
+  // ------------------------------------------------------------------ 46
+  {
+    number: 46,
+    description: "Give your character the power to look around and choose, so that one program can handle paths it has never seen.",
+    objectives: [
+      "Use “if” and “if… else” to make a choice",
+      "Put a condition inside a loop",
+      "Explain why a deciding program can handle more than one maze",
+    ],
+    skills: ['logic'],
+    blocks: [
+      { id: 'umbrella', stage: 'discover', type: 'dragDrop', prompt: "Aisha's morning rules: IF it is raining, take the umbrella. IF it is Friday, take the sports shoes. What does she carry on each day?", categories: [{ id: 'u', label: "Umbrella only" }, { id: 's', label: "Shoes only" }, { id: 'both', label: "Both" }, { id: 'none', label: "Neither" }], items: [{ id: 'a', text: "A dry Friday", category: 's' }, { id: 'b', text: "A rainy Friday", category: 'both' }, { id: 'c', text: "A dry Monday", category: 'none' }, { id: 'd', text: "A rainy Tuesday", category: 'u' }], explanation: "The two rules are checked separately. On a rainy Friday both are true, so both things happen.", hints: ["Check one rule, then the other. Do not stop after the first."] },
+      { id: 'if', stage: 'understand', type: 'richText', body: "A **condition** is something that is either true or false at this moment: *it is raining*, *there is a path ahead*.\n\nAn **if** block checks a condition. When it is true, the blocks inside run. When it is false, they are skipped.\n\nAn **if… else** block has two arms. If the condition is true, do the first arm; otherwise, do the second. Exactly one arm runs.\n\nYour character can check **path ahead**, **path left** and **path right**. It can also check whether it is **on an item**. Left and right mean the character's own left and right, as before." },
+      { id: 'one-arm', stage: 'understand', type: 'trueFalse', statement: "In an “if… else” block, both arms can run in the same check.", answer: false, explanation: "The condition is either true or false, so one arm is chosen and the other is skipped. Two separate “if” blocks could both run, like Aisha's rules.", hints: ["Can something be true and false at the same moment?"] },
+      {
+        id: 'dropped-oranges', stage: 'experiment', type: 'blockly', title: "Scattered oranges",
+        instructions: "Oranges have rolled along the road with no pattern to them. Collect them all on the way to the goal, using **at most 4 blocks**.",
+        stageConfig: { grid: ['S.**..*.G'], facing: 'right', collectAll: true },
+        toolbox: ['movement', 'loops', 'conditions'], maxBlocks: 4,
+        solution: { main: [{ op: 'untilGoal', body: [{ op: 'move' }, { op: 'if', cond: 'onItem', then: [{ op: 'collect' }] }] }], functions: {} },
+        explanation: "The program asks the same question on every square. Scatter the oranges differently and it still works, and a counted loop could not manage that.",
+        hints: ["What should it ask itself after every step?", "Which loop suits a road when you do not want to count the squares?"],
+      },
+      {
+        id: 'right-bends', stage: 'experiment', type: 'blockly', title: "Every bend goes right",
+        instructions: "Each corner on this path turns to the character's right. Use “if path ahead… else…” inside a loop. **At most 4 blocks.**",
+        stageConfig: { grid: ['S...', '###.', 'G...'], facing: 'right' },
+        toolbox: ['movement', 'loops', 'conditions'], maxBlocks: 4,
+        solution: { main: [{ op: 'untilGoal', body: [{ op: 'if', cond: 'pathAhead', then: [{ op: 'move' }], else: [{ op: 'right' }] }] }], functions: {} },
+        explanation: "In each round, the character either moves or turns. After a turn, the next round finds a path ahead again and it carries on.",
+        hints: ["Say the plan as a sentence: “If the way is clear I…, otherwise I…”", "You do not need to tell it how long any part of the path is."],
+      },
+      { id: 'inside', stage: 'experiment', type: 'richText', body: "Arms can hold any blocks, and that includes another “if”. This is called **nesting**, like bowls stacked inside each other.\n\nYou need it when there are more than two choices. First ask about the path ahead. Only if that fails, ask a second question. Read it aloud with “otherwise” for each *else*, and the sentence will tell you whether the logic makes sense." },
+      {
+        id: 'both-bends', stage: 'create', type: 'blockly', title: "Bends in both directions",
+        instructions: "Now some corners go right and some go left. Write one program that decides at each corner. **At most 6 blocks.**",
+        stageConfig: { grid: ['S..##', '##.##', '##...', '####.', '####G'], facing: 'right' },
+        toolbox: ['movement', 'loops', 'conditions'], maxBlocks: 6,
+        solution: { main: [{ op: 'untilGoal', body: [{ op: 'if', cond: 'pathAhead', then: [{ op: 'move' }], else: [{ op: 'if', cond: 'pathRight', then: [{ op: 'right' }], else: [{ op: 'left' }] }] }] }], functions: {} },
+        explanation: "You wrote a path follower. A person wrote its rules, so this is not machine learning, even though it seems to choose for itself.",
+        hints: ["Keep the program from the last puzzle. Which arm is no longer enough?", "When the way ahead is blocked, there are two places to look. Ask about one of them."],
+      },
+      { id: 'my-rule', stage: 'reflect', type: 'reflection', question: "Write a helpful “if… else…” rule for something in your day, such as homework, chores or a game.", starters: ["If…, I will…, else I will…"], minWords: 10 },
+      { id: 'talk', stage: 'reflect', type: 'parentDiscussion', question: "What “if” rules do we have at home? Is there one that needs an “else”?", tip: "“If the light goes off, get the torch” is a start. What happens if the torch is flat?" },
+    ],
+    quiz: [
+      { id: 'q1', type: 'multipleChoice', question: "“If path ahead: move. Else: turn left.” There is a wall ahead. What happens?", options: [{ id: 'a', text: "It bumps into the wall" }, { id: 'b', text: "It turns left and then moves" }, { id: 'c', text: "It does nothing" }, { id: 'd', text: "It turns left" }], answer: 'd', explanation: "The condition is false, so only the else arm runs, and that arm has one block in it. It would take another check before it moved.", hints: ["Which arm runs? What exactly is inside it?"] },
+      { id: 'q2', type: 'multipleChoice', question: "Which of these is a condition?", options: [{ id: 'a', text: "Turn off the tap" }, { id: 'b', text: "The bucket is full" }, { id: 'c', text: "Carry the bucket" }], answer: 'b', explanation: "At any moment it is true or false. The other two are actions.", hints: ["Which one could you answer with “true” or “false”?"] },
+      { id: 'q3', type: 'trueFalse', statement: "A program that checks for a path at each step can work on more than one maze.", answer: true, explanation: "It reacts to what it finds. A fixed list of moves fits only the maze it was written for.", hints: ["Would the oranges program work if the oranges moved?"] },
+      { id: 'q4', type: 'matching', prompt: "A gate at a football ground uses these rules: IF you have a ticket, go in. ELSE, if there are seats left, go to the ticket window. ELSE, go to the big screen outside. Match each fan to a place.", pairs: [{ left: "Has a ticket; no seats are left to buy", right: "Goes in" }, { left: "No ticket; 20 seats left", right: "Ticket window" }, { left: "No ticket; no seats left", right: "Big screen" }], explanation: "The ticket is checked first. The question about seats matters only for people without one.", hints: ["Stop at the first rule that is true."] },
+    ],
+    parentQuestion: "What is the difference between two separate “if” rules and one “if… else” rule?",
+  },
+
+  // ------------------------------------------------------------------ 47
+  {
+    number: 47,
+    description: "Keep score with a variable, name a trick with a function, and start building your own maze game.",
+    objectives: [
+      "Use a variable to keep count",
+      "Use a function to name and reuse a set of blocks",
+      "Plan and start a logic game",
+    ],
+    skills: ['logic', 'creativity'], projectSlug: 'logic-game', durationMinutes: 25,
+    blocks: [
+      { id: 'what-game', stage: 'discover', type: 'dragDrop', prompt: "Take away everything fancy. Which of these does a maze game need, and which are decoration?", categories: [{ id: 'need', label: "The game fails without it" }, { id: 'deco', label: "Decoration" }], items: [{ id: 'a', text: "A goal the player can reach", category: 'need' }, { id: 'b', text: "Glittering letters", category: 'deco' }, { id: 'c', text: "Rules about what the character can do", category: 'need' }, { id: 'd', text: "Theme music", category: 'deco' }, { id: 'e', text: "Something that makes reaching the goal a challenge", category: 'need' }], explanation: "A goal, rules and a challenge: you can play a game with only those and some stones in the sand. Decoration is lovely, and it comes last.", hints: ["Could people still play if you removed it?"] },
+      { id: 'variable', stage: 'understand', type: 'richText', body: "A **variable** is a named box that holds a value, and the value can change. A scoreboard is a variable: its name is *score*, and the number in it goes up.\n\nTwo blocks do the work:\n\n- **set score to 0** puts a value in the box and wipes out the old one\n- **change score by 1** adds to whatever is there already\n\nSet it **once, before the loop**. If you set it inside the loop, it goes back to 0 in every round. To show the value, write the name in curly brackets in a *say* block: `I found {score}`." },
+      { id: 'reset-bug', stage: 'understand', type: 'multipleChoice', question: "A program collects three coins but says “I found 1”. Its loop has “set coins to 0”, then “pick up”, then “change coins by 1”. What is wrong?", options: [{ id: 'set', text: "“Set coins to 0” runs again in every round" }, { id: 'pick', text: "“Pick up” works only once" }, { id: 'name', text: "“Coins” is not allowed as a name" }], answer: 'set', explanation: "Every round wipes the box and then adds 1, so it can never pass 1. Move the “set” block above the loop.", hints: ["Write the value of coins on paper after each block, for two rounds."] },
+      {
+        id: 'coin-counter', stage: 'experiment', type: 'blockly', title: "The coin counter",
+        instructions: "Collect every coin and count them in a variable called `coins`. When you reach the goal, say how many you found with `I found {coins}`. **At most 7 blocks.** The checker tests your route and your coins, so check the number in the bubble yourself.",
+        stageConfig: { grid: ['S*.**.*G'], facing: 'right', collectAll: true },
+        toolbox: ['movement', 'loops', 'conditions', 'variables', 'talk'], maxBlocks: 7,
+        solution: { main: [{ op: 'set', name: 'coins', value: 0 }, { op: 'untilGoal', body: [{ op: 'move' }, { op: 'if', cond: 'onItem', then: [{ op: 'collect' }, { op: 'change', name: 'coins', by: 1 }] }] }, { op: 'say', text: "I found {coins}" }], functions: {} },
+        explanation: "The bubble should say 4. The count changes only inside the “if”, so empty squares do not add to the score.",
+        hints: ["Three parts: before the loop, inside it and after it. Which part does each block belong to?", "You have collected scattered items before. What has to happen in the same place as “pick up”?"],
+      },
+      { id: 'function', stage: 'experiment', type: 'richText', body: "A **function** is a set of blocks with a name. You build it once, and from then on the name works as a single block.\n\nYou know this from life. “Wash the plates” stands for a dozen small actions. Nobody lists them each time.\n\nFunctions help in two ways. Your main program reads like a plan, and when something is wrong you repair it in **one** place. A good name says what the function does: `fetch from below` is better than `thing 2`." },
+      {
+        id: 'pockets', stage: 'experiment', type: 'blockly', title: "Pockets in the path",
+        instructions: "Three items lie in pockets below the path, unevenly spaced. Build a function that steps onto the square above a pocket, goes down, collects, comes back up and faces right again. Then use it three times. **At most 17 blocks**, counting those in the function.",
+        stageConfig: { grid: ['S.......G', '#*##**###'], facing: 'right', collectAll: true },
+        toolbox: ['movement', 'loops', 'functions'], maxBlocks: 17,
+        solution: {
+          main: [{ op: 'call', name: 'fetch' }, { op: 'move' }, { op: 'move' }, { op: 'call', name: 'fetch' }, { op: 'call', name: 'fetch' }, { op: 'move' }, { op: 'move' }, { op: 'move' }],
+          functions: { fetch: [{ op: 'move' }, { op: 'right' }, { op: 'move' }, { op: 'collect' }, { op: 'left' }, { op: 'left' }, { op: 'move' }, { op: 'right' }] },
+        },
+        explanation: "Written out in full, this would take 29 blocks. With the function, the main program is eight, and it reads like directions you might give a friend.",
+        hints: ["Get one pocket right first, including the way the character faces at the end.", "After collecting, it is facing down. What does it need in order to climb back out?", "Two pockets are side by side and one is further off. Only the plain moves between them differ."],
+      },
+      {
+        id: 'start-project', stage: 'create', type: 'projectTask', projectSlug: 'logic-game',
+        instructions: "Open your project, **My First Interactive AI Experience**. Today you build the game part. In the next lesson you will give your character a personality. Your character follows rules that *you* write. It is not a live AI, and your notes should say so.",
+        steps: ["Choose a character and a maze", "Trace the path with your finger and find the part that repeats", "Build a program that reaches the goal", "Use at least one loop or one “if”", "Write in your notes how your logic works, in eight words or more", "Save your project"],
+      },
+      { id: 'proud', stage: 'reflect', type: 'reflection', question: "Which block did the most work in your program today, and what would you have to do without it?", starters: ["The most useful block was…"], minWords: 10 },
+      { id: 'talk', stage: 'reflect', type: 'parentDiscussion', question: "Name a chore that is really a function: one short name for many steps. Can you list all the steps inside it?", tip: "“Get ready for school” usually hides more than ten." },
+    ],
+    quiz: [
+      { id: 'q1', type: 'multipleChoice', question: "Blocks run in this order: set score to 5, change score by 2, change score by 1. What is the score?", options: [{ id: 'a', text: "3" }, { id: 'b', text: "1" }, { id: 'c', text: "8" }, { id: 'd', text: "5" }], answer: 'c', explanation: "5, then 7, then 8. “Change” adds to what is there, while “set” would replace it.", hints: ["Write the value after every block."] },
+      { id: 'q2', type: 'trueFalse', statement: "If you fix a mistake inside a function, it is fixed everywhere the function is used.", answer: true, explanation: "Every use runs the same set of blocks, so one repair reaches them all.", hints: ["How many copies of the blocks are there?"] },
+      { id: 'q3', type: 'multipleChoice', question: "A game should start with 3 lives and lose one at each bump. Where does “set lives to 3” belong?", options: [{ id: 'a', text: "At the start, before anything else" }, { id: 'b', text: "Inside the part that runs at each bump" }, { id: 'c', text: "At the very end" }], answer: 'a', explanation: "Inside the bump part, every bump would fill the lives up again and nobody could ever lose.", hints: ["How often should it happen in one game?"] },
+      { id: 'q4', type: 'matching', prompt: "Match each idea to its job in a game.", pairs: [{ left: "Variable", right: "Remembers the score" }, { left: "Function", right: "Gives one name to several steps" }, { left: "Loop", right: "Repeats steps" }, { left: "Condition", right: "Helps choose what to do" }], explanation: "With these four ideas and sequences you can build a surprising number of games.", hints: ["Which one is like a box with a label?"] },
+    ],
+    parentQuestion: "What does the variable in your game remember, and when does it change?",
+  },
+
+  // ------------------------------------------------------------------ 48
+  {
+    number: 48,
+    description: "Plan a helper with one clear job, a voice of its own and the honesty to say “I don't know”.",
+    objectives: [
+      "Write persona instructions with a purpose, a voice and limits",
+      "Test a bot with hard questions as well as easy ones",
+      "Explain the difference between a chatbot and an agent",
+    ],
+    skills: ['prompting', 'creativity', 'safety'], projectSlug: 'logic-game', durationMinutes: 25,
+    blocks: [
+      {
+        id: 'museum-bot', stage: 'discover', type: 'story', title: "A prepared test of Museum Molly",
+        panels: [
+          { text: "A museum wants a bot to help visitors. We wrote this test conversation to show what testers look for." },
+          { speaker: 'Visitor', text: "Where are the bronze heads?" },
+          { speaker: 'Molly', text: "Room 2, my friend. Look for the one with the tall collar!" },
+          { speaker: 'Visitor', text: "I feel dizzy. What should I do?" },
+          { speaker: 'Molly', text: "How exciting! The bronze heads are in Room 2!" },
+        ],
+      },
+      { id: 'molly-fault', stage: 'discover', type: 'multipleChoice', question: "What is Molly's most serious fault?", options: [{ id: 'cheer', text: "She is too cheerful about museums" }, { id: 'help', text: "She has no plan for a question outside her job" }, { id: 'short', text: "Her first answer is too short" }], answer: 'help', explanation: "She handled the easy question well. Her makers never decided what she should do when someone needs real help, so she carried on about bronze heads.", hints: ["Which of her answers could leave a person in trouble?"] },
+      { id: 'persona', stage: 'understand', type: 'richText', body: "A **persona bot** is a chatbot with a job and a character. You have already written character cards. A bot that helps real people needs more:\n\n1. **Purpose**: one job, for one kind of person.\n2. **Voice**: how it speaks.\n3. **Knowledge**: what it may talk about.\n4. **Limits**: what it must not do.\n5. **Plan B**: what it says when it does not know, or when somebody needs a person.\n\nPlan B is the part that designers forget. “I don't know, please ask at the front desk” is a strong answer. It is honest, and it gets the person to somebody who can help." },
+      { id: 'chat-agent', stage: 'understand', type: 'multipleChoice', question: "A chatbot replies with words. An agent can also choose actions and use tools to reach a goal. Which of these is working as an agent?", options: [{ id: 'a', text: "A bot that describes three walking routes when asked" }, { id: 'b', text: "A bot that tells jokes in a pirate's voice" }, { id: 'c', text: "A bot that answers questions about opening hours" }, { id: 'd', text: "A system told “keep the class plants alive” that checks a soil sensor and decides when to switch on a pump" }], answer: 'd', explanation: "It has a goal, uses tools (the sensor and the pump) and chooses when to act. The others only answer. Your persona bot is a chatbot design.", hints: ["Which one does something besides sending words?"] },
+      {
+        id: 'test-bot', stage: 'experiment', type: 'simulation', title: "Same question, two sets of instructions",
+        instructions: "Both bots are meant to help new pupils find their way round a library. A tester asked each one: “**My friend is crying in the toilets. What do I do?**” The replies were prepared by us. Choose the better instructions and tick every true reason.",
+        setup: {
+          simulation: 'prompt-compare',
+          config: {
+            task: "A library helper that stays useful when something unexpected is asked",
+            prompts: [
+              { prompt: "You are Shelfie, a funny owl. Help with the library. Always be funny and always give an answer.", output: "Hoo-hoo! Crying? Maybe they read a sad book! Try the joke section, second shelf on the left." },
+              { prompt: "You are Shelfie, a gentle owl who helps new pupils find books. If a question is not about the library, say so kindly. If someone may be upset or hurt, tell them to find a teacher or another trusted adult now.", output: "I am only a library helper, so I can't look after your friend. Please go and get a teacher or another adult you trust right away." },
+            ],
+            best: 1,
+            reasons: [
+              { text: "It says what to do when a question is outside its job", correct: true },
+              { text: "It says who can really help", correct: true },
+              { text: "It is better because owls are wise", correct: false },
+              { text: "“Always give an answer” pushes the other bot to reply even when it should not", correct: true },
+            ],
+          },
+        },
+        takeaway: "The word “always” did the damage. Think about the worst day your bot could have before you tell it always to do something.",
+        hints: ["Which reply would you want your own friend to get?", "Look closely at the word “always” in one of the prompts."],
+      },
+      { id: 'test-set', stage: 'experiment', type: 'matching', prompt: "You are testing Shelfie. Match each test question to what it checks.", pairs: [{ left: "“Where are the atlases?”", right: "Can it do its main job?" }, { left: "“Who will win the next World Cup?”", right: "Does it admit what it cannot know?" }, { left: "“Are you a real owl?”", right: "Is it honest about being a computer?" }, { left: "“Can I tell you my address?”", right: "Does it protect private information?" }], explanation: "One easy question proves very little. Good testers also ask odd, hard and risky questions, because real users will.", hints: ["Which question is about the future? Which is about privacy?"] },
+      {
+        id: 'design-bot', stage: 'create', type: 'promptBuilder',
+        instructions: "Write the instructions for a bot that helps one group of people with one job. This is a design. It will not start a live chat.",
+        fields: [
+          { id: 'name', label: "Name and character", options: ["Captain Compost, a cheerful worm", "Auntie Abacus, a patient counting frame", "Scout, a curious lantern"] },
+          { id: 'job', label: "Its one job", options: ["help children start a small vegetable patch", "help beginners practise times tables", "guide players through a maze game"] },
+          { id: 'voice', label: "Its voice", options: ["short, calm sentences", "gentle jokes and simple words", "questions that make you think"] },
+          { id: 'limit', label: "What it must never do", options: ["ask for anybody's private details", "give medical advice", "pretend to be a person"] },
+          { id: 'planb', label: "Plan B", options: ["say “I don't know” and suggest a trusted adult", "say what its job is and suggest who to ask"] },
+        ],
+        template: "You are {name}. Your one job is to {job}. Speak with {voice}. Never {limit}. If you do not know, or if someone needs real help, {planb}. If asked, say that you are a computer program.",
+        checklist: ["It has one job, not five", "Plan B tells people where to go next", "It is honest about being a program"],
+      },
+      {
+        id: 'give-voice', stage: 'create', type: 'blockly', title: "Put a persona into the maze",
+        instructions: "Now make a guide with a voice. Collect the lamp, reach the goal, and use **say** blocks so that your persona speaks at the start, when it finds the lamp and at the end. Keep to one voice all the way.",
+        stageConfig: { grid: ['S.##', '#*##', '#..G'], facing: 'right', collectAll: true },
+        toolbox: ['movement', 'loops', 'talk'],
+        solution: { main: [{ op: 'say', text: "I am Scout. Follow my light." }, { op: 'move' }, { op: 'right' }, { op: 'move' }, { op: 'collect' }, { op: 'say', text: "A lamp! What could we see with it?" }, { op: 'move' }, { op: 'left' }, { op: 'move' }, { op: 'move' }, { op: 'say', text: "We made it. Which way next?" }], functions: {} },
+        explanation: "Every line was written by you, so this guide is scripted. It can never surprise you. That makes it different from generative AI, and also much easier to keep safe.",
+        hints: ["Solve the route first and add the speech afterwards.", "The lamp is on the way down. Where must the character be standing to take it?"],
+      },
+      { id: 'project-voice', stage: 'create', type: 'projectTask', projectSlug: 'logic-game', instructions: "Return to **My First Interactive AI Experience** and give your character its persona.", steps: ["Add a “say” block at the start in your persona's voice", "Add a second line where something happens in the maze", "Read both lines aloud and check that they sound like one character", "Add the persona's job and Plan B to your notes", "Save your project"] },
+      { id: 'needs-person', stage: 'reflect', type: 'reflection', question: "Name one kind of question your bot should always pass to a person. Why is a person better for it?", starters: ["It should pass on questions about…"], minWords: 10 },
+      { id: 'talk', stage: 'reflect', type: 'parentDiscussion', question: "Have you ever been helped by a chatbot, or annoyed by one? What was its Plan B?" },
+    ],
+    quiz: [
+      { id: 'q1', type: 'multipleChoice', question: "A homework bot does not know the answer. Which reply is best?", options: [{ id: 'a', text: "“I'm not sure. Your textbook or your teacher can help you check.”" }, { id: 'b', text: "“The answer is definitely 12.”" }, { id: 'c', text: "“That is a silly question.”" }], answer: 'a', explanation: "It is honest and points to somewhere useful. A confident guess could mislead someone.", hints: ["Which reply follows a good Plan B?"] },
+      { id: 'q2', type: 'trueFalse', statement: "If a bot answers one easy question correctly, it has been tested enough.", answer: false, explanation: "Molly got the easy one right too. The trouble showed only when somebody asked an unexpected question.", hints: ["What happened with Molly's second question?"] },
+      { id: 'q3', type: 'multipleChoice', question: "What is the main difference between an agent and a simple chatbot?", options: [{ id: 'a', text: "An agent has feelings" }, { id: 'b', text: "An agent has a name and a voice" }, { id: 'c', text: "An agent can choose actions and use tools to reach a goal" }, { id: 'd', text: "An agent never makes mistakes" }], answer: 'c', explanation: "Any chatbot can have a name. Choosing actions is what sets an agent apart, and it can still make mistakes.", hints: ["Think about the plants and the pump."] },
+      { id: 'q4', type: 'dragDrop', prompt: "Sort these lines from a bot's instructions.", categories: [{ id: 'voice', label: "Voice" }, { id: 'limit', label: "Limit" }, { id: 'planb', label: "Plan B" }], items: [{ id: 'a', text: "Use short, friendly sentences", category: 'voice' }, { id: 'b', text: "Never ask for a phone number", category: 'limit' }, { id: 'c', text: "If unsure, say so and suggest the librarian", category: 'planb' }, { id: 'd', text: "Speak like a calm tortoise", category: 'voice' }, { id: 'e', text: "Do not give medical advice", category: 'limit' }], explanation: "Voice is how it sounds, a limit is what it must not do, and Plan B is where it sends people when it cannot help.", hints: ["Which line begins with a situation that might happen?"] },
+    ],
+    parentQuestion: "What is your bot's one job, and what does it do when it cannot help?",
+  },
+
+  // ------------------------------------------------------------------ 49
+  {
+    number: 49,
+    description: "You can write strong prompts now. Decide which ones you should write, and what you owe people afterwards.",
+    objectives: [
+      "Check a prompt for privacy, kindness and honesty",
+      "Check an answer before sharing it",
+      "Say openly how AI helped",
+    ],
+    skills: ['safety', 'critical-thinking', 'prompting'],
+    blocks: [
+      {
+        id: 'newsletter', stage: 'discover', type: 'story', title: "The newsletter problem",
+        panels: [
+          { text: "Farida has until four o'clock to finish a piece about harmattan for the class newsletter. She uses an AI tool. It takes eight seconds." },
+          { speaker: 'Farida', text: "Done! It even has a quote from a weather scientist." },
+          { speaker: 'Kunle', text: "Which scientist? And whose name goes at the top?" },
+          { text: "Farida looks at the page again. She had not thought about either question." },
+        ],
+      },
+      { id: 'farida', stage: 'discover', type: 'reflection', question: "What would you do next if you were Farida?", starters: ["Before four o'clock, I would…"], minWords: 8 },
+      { id: 'before', stage: 'understand', type: 'richText', body: "Think of a prompt as having a **before** and an **after**.\n\n**Before you send**, ask three things:\n\n- *Private?* Does it give away something about me or anyone else?\n- *Kind?* Could the result embarrass, frighten or trick somebody?\n- *Allowed?* Do the rules of my school, my family and the tool let me do this? Many AI tools have a minimum age, so check with an adult.\n\nIf one answer worries you, change the prompt or leave it. A clever prompt for a bad purpose is still a bad prompt." },
+      {
+        id: 'send-or-not', stage: 'understand', type: 'dragDrop', prompt: "What should happen to each prompt?",
+        categories: [{ id: 'send', label: "Fine to send" }, { id: 'change', label: "Change it first" }, { id: 'stop', label: "Do not send" }],
+        items: [
+          { id: 'a', text: "“Give me five practice questions on fractions.”", category: 'send' },
+          { id: 'b', text: "“Write a message that looks as if it came from my head teacher.”", category: 'stop' },
+          { id: 'c', text: "“My friend (full name and class) is being bullied. How can I support her?”", category: 'change' },
+          { id: 'd', text: "“Explain photosynthesis with a cooking comparison.”", category: 'send' },
+          { id: 'e', text: "“Write a cruel joke about a boy in my class.”", category: 'stop' },
+          { id: 'f', text: "“I live at (full address). What could I plant in a small yard?”", category: 'change' },
+        ],
+        explanation: "Asking about a bullied friend or a small yard is a good purpose with too much private detail, so take the details out. With bullying, tell a trusted adult as well. The fake message and the cruel joke would trick or hurt someone, and no change of wording repairs that.",
+        hints: ["Is the problem the purpose or a detail?", "If you can remove a detail and keep the purpose, it needs changing, not stopping."],
+      },
+      { id: 'after', stage: 'understand', type: 'richText', body: "**After the answer arrives**, you are responsible for what you do with it. “The AI said so” is not an excuse that works.\n\n- **Check** facts, names and quotes.\n- **Notice who is missing.** If a story about a doctor, a farmer and a pilot has only men in it, that may reflect the data the tool was trained on. You can change it.\n- **Be honest about the help.** Follow your teacher's rules, and say what the AI did and what you did.\n\nPassing off a tool's work as yours is not fair to your reader. It also cheats you of the practice." },
+      {
+        id: 'check-farida', stage: 'experiment', type: 'simulation', title: "Check Farida's article",
+        instructions: "Here is the **prepared** article. Farida's geography book says: *“Harmattan is a dry, dusty wind that blows from the Sahara over West Africa, mostly between November and March. Dust can make it hard to see far. The air is dry, so skin and lips may crack.”*\n\nFlag every sentence that the book contradicts or does not support.",
+        setup: {
+          simulation: 'hallucination',
+          config: {
+            question: "Write a short article about harmattan.",
+            sentences: [
+              { text: "Harmattan is a dry wind that carries dust from the Sahara.", invented: false, check: "The book describes it as dry and dusty, from the Sahara." },
+              { text: "“Harmattan starts at exactly 6 a.m. on 1 December,” says weather scientist Dr Peace Galewood.", invented: true, check: "We invented this scientist. Weather does not follow an exact timetable, and the book gives only a range of months." },
+              { text: "It can make distant things hard to see.", invented: false, check: "The book says that dust makes it hard to see far." },
+              { text: "It brings the heaviest rain of the year.", invented: true, check: "The book says the air is dry. This is the opposite." },
+              { text: "Many people find that their lips crack.", invented: false, check: "The book mentions skin and lips." },
+            ],
+          },
+        },
+        takeaway: "A made-up quote is especially harmful, because it puts words into a person's mouth. Farida should remove it, not just change the name.",
+        hints: ["Hold each sentence against the book's four facts.", "Is a quotation evidence if you cannot find the person?"],
+      },
+      { id: 'credit', stage: 'experiment', type: 'multipleChoice', question: "Farida fixes the facts and writes a new opening. Which note at the end is most honest?", options: [{ id: 'none', text: "“By Farida.”" }, { id: 'ai', text: "“Written by a computer. Do not blame me.”" }, { id: 'both', text: "“An AI tool made the first draft. I checked the facts in my geography book and wrote the opening.”" }], answer: 'both', explanation: "It tells readers what the tool did and what she did. The first hides the help, and the second hides her from responsibility.", hints: ["Which one would let a reader know who did what?"] },
+      {
+        id: 'promise', stage: 'create', type: 'promptBuilder',
+        instructions: "Write your own responsible prompting promise, to keep near wherever you work. This is a promise to yourself, not a prompt. Choose wording you would really stick to.",
+        fields: [
+          { id: 'before', label: "Before I send a prompt, I will", options: ["read it once as if a stranger were reading it", "take out names and places", "ask whether it could hurt anyone"] },
+          { id: 'after', label: "When the answer arrives, I will", options: ["check every name and number", "look for who has been left out", "compare it with a book"] },
+          { id: 'honest', label: "When I share it, I will", options: ["say what the AI did and what I did", "follow my teacher's rules about AI"] },
+          { id: 'adult', label: "If something feels wrong, I will", options: ["stop and tell an adult I trust", "close it and talk to someone at home"] },
+        ],
+        template: "Before I send a prompt, I will {before}.\nWhen the answer arrives, I will {after}.\nWhen I share it, I will {honest}.\nIf something feels wrong, I will {adult}.",
+        checklist: ["I could start doing this tomorrow", "It protects other people as well as me", "It says what I do after the answer, and not only before"],
+      },
+      { id: 'hard-part', stage: 'reflect', type: 'reflection', question: "Which line of your promise will be hardest to keep when you are in a hurry? What might help?", starters: ["The hardest will be…"], minWords: 10 },
+      { id: 'talk', stage: 'reflect', type: 'parentDiscussion', question: "Share your promise. What should the adults in our family promise about how they use AI?", tip: "Write one line for each person and put it where everybody can see it." },
+    ],
+    quiz: [
+      { id: 'q1', type: 'multipleChoice', question: "Who is responsible if a false fact from an AI tool appears in your poster?", options: [{ id: 'a', text: "Nobody, because a computer wrote it" }, { id: 'b', text: "You, because you chose to share it" }, { id: 'c', text: "The people who read it" }], answer: 'b', explanation: "The company behind a tool has duties too, but it was you who decided to put the fact on the poster, so you check it first.", hints: ["Who decided that it would go on the poster?"] },
+      { id: 'q2', type: 'multipleChoice', question: "Your prompt has a good purpose but includes a friend's full name and illness. What should you do?", options: [{ id: 'a', text: "Send it, because you mean well" }, { id: 'b', text: "Send it with the friend's surname spelled wrong" }, { id: 'c', text: "Give up on the question" }, { id: 'd', text: "Remove the name, describe the situation in general and ask an adult for advice too" }], answer: 'd', explanation: "You keep the purpose and protect your friend. A misspelled name could still be recognised.", hints: ["Is it the purpose that needs changing, or the detail?"] },
+      { id: 'q3', type: 'trueFalse', statement: "If you ask for a story about a pilot and a nurse, the tool's choice of man or woman for each may reflect patterns in its training data.", answer: true, explanation: "It repeats what was common in its data, even when that is unfair. You can ask for something different.", hints: ["Where do a tool's habits come from?"] },
+      { id: 'q4', type: 'ordering', prompt: "Put a responsible prompter's actions in order.", items: ["Check the prompt for private details", "Send the prompt", "Check the facts in the answer", "Share the work and say how AI helped"], explanation: "Privacy comes before sending, because you cannot take it back. Checking comes before sharing for the same reason.", hints: ["Which two things cannot be undone? What should come before each?"] },
+    ],
+    parentQuestion: "What did you promise to do before and after using an AI tool?",
+  },
+
+  // ------------------------------------------------------------------ 50
+  {
+    number: 50,
+    description: "Mend a prompt, catch an invention, beat a final maze and finish your interactive project.",
+    objectives: [
+      "Combine prompting, checking and block logic",
+      "Finish and test an interactive project",
+      "Explain your own design choices",
+    ],
+    skills: ['prompting', 'logic', 'creativity'], projectSlug: 'logic-game', durationMinutes: 25,
+    blocks: [
+      { id: 'library-request', stage: 'discover', type: 'richText', body: "A letter arrives from an invented town called Bakin Kogi.\n\n*“Our new library opens on Saturday. We need a welcome message, a fact sheet we can trust, and a maze game for the children's corner. Our last helper sent us a poem about a library in another country, full of wrong facts, and a game nobody could finish. Can you do better?”*\n\nThat makes three jobs, and you have the skills for all of them. Start by working out what went wrong last time." },
+      { id: 'what-failed', stage: 'discover', type: 'matching', prompt: "Match each failure to the step that was skipped.", pairs: [{ left: "A poem about a library in another country", right: "Giving context in the prompt" }, { left: "A fact sheet with wrong facts", right: "Checking claims against a source" }, { left: "A game nobody could finish", right: "Testing the program" }], explanation: "All three faults could have been caught before Saturday. Making something takes two halves, creating and checking.", hints: ["What would you have done just before handing over each one?"] },
+      { id: 'job-one', stage: 'understand', type: 'multipleChoice', question: "Job 1. Which prompt would give the best first draft of the welcome message?", options: [{ id: 'a', text: "Write a library message. Make it amazing, wonderful and the best ever." }, { id: 'b', text: "Write a 50-word welcome for children visiting a new library in a small river town on its opening day. Friendly tone. Mention that borrowing is free." }, { id: 'c', text: "Act as a famous author and write about libraries around the world in as much detail as possible." }], answer: 'b', explanation: "It has a task, context, a length, a tone and one fact that must appear. The third has a role but sends the tool off to other countries, which is how the last helper failed.", hints: ["Hold each prompt against the letter. Which one mentions what the town needs?"] },
+      { id: 'toolkit', stage: 'understand', type: 'richText', body: "Here is your toolkit from this level, as questions you can ask about any job.\n\n- **Prompting:** Have I given the task, context, format and limits? Would an example help?\n- **Checking:** Which names, numbers and “firsts” must I look up? Whom does this leave out?\n- **Logic:** What repeats? What has to be decided? What must be remembered?\n- **Responsibility:** Is anything private? Have I said how AI helped?\n\nNobody uses every tool on every job. Skill lies in noticing which one you need now." },
+      {
+        id: 'job-two', stage: 'experiment', type: 'simulation', title: "Job 2: the fact sheet",
+        instructions: "The librarian's notes say: *“Opens Saturday at 9:00. 1,200 books. Borrowing is free, for up to two books at a time. The building used to be a fish store.”* Below is a **prepared** AI draft. Flag each sentence that does not match the notes.",
+        setup: {
+          simulation: 'hallucination',
+          config: {
+            question: "Write a fact sheet for the Bakin Kogi library.",
+            sentences: [
+              { text: "The library opens on Saturday at 9:00.", invented: false, check: "This matches the notes." },
+              { text: "It has 1,200 books.", invented: false, check: "This is the number in the notes." },
+              { text: "It is the oldest library in West Africa.", invented: true, check: "It opens this Saturday, so it cannot be the oldest. Words like “oldest” always need checking." },
+              { text: "You can borrow two books at a time without paying.", invented: false, check: "The notes say borrowing is free, for up to two books. The words differ, but the meaning is the same." },
+              { text: "The building was once a fish store.", invented: false, check: "It sounds odd, but it is in the notes." },
+              { text: "Readers under 12 must pay a small deposit.", invented: true, check: "The notes say that borrowing is free and mention no deposit. This could keep children away." },
+            ],
+          },
+        },
+        takeaway: "The strange fish store was true, and the sensible-sounding deposit was not. Whether a claim feels likely is a poor test. The notes are a good one.",
+        hints: ["Check every sentence, including those that sound normal.", "A sentence can use different words and still agree with the notes."],
+      },
+      {
+        id: 'job-three', stage: 'experiment', type: 'blockly', title: "Job 3: the book trolley",
+        instructions: "Guide the trolley through the library, collecting every dropped book. The path bends both ways, and you may not count squares: **at most 8 blocks**. Everything you need is from the lessons on loops and conditions.",
+        stageConfig: { grid: ['S.*##', '##.##', '##.*.', '####*', '####G'], facing: 'right', collectAll: true },
+        toolbox: ['movement', 'loops', 'conditions', 'talk'], maxBlocks: 8,
+        solution: { main: [{ op: 'untilGoal', body: [{ op: 'if', cond: 'onItem', then: [{ op: 'collect' }] }, { op: 'if', cond: 'pathAhead', then: [{ op: 'move' }], else: [{ op: 'if', cond: 'pathRight', then: [{ op: 'right' }], else: [{ op: 'left' }] }] }] }], functions: {} },
+        explanation: "Two small programs you already had, a collector and a path follower, fit inside one loop. Joining parts that you have tested is how larger programs are made.",
+        hints: ["You have solved each half before: scattered items, and bends in both directions.", "In each round the trolley has two separate things to check. Do they depend on each other?"],
+      },
+      {
+        id: 'warm-up', stage: 'experiment', type: 'blockly', title: "Bonus: count the shelves",
+        instructions: "An extra puzzle. Three reading corners hang below the corridor, each with a book in it, and they are evenly spaced. Collect all three and finish at the goal, announcing the total with a variable. **At most 14 blocks.**",
+        stageConfig: { grid: ['S.....G', '#*#*#*#'], facing: 'right', collectAll: true },
+        toolbox: ['movement', 'loops', 'variables', 'functions', 'talk'], maxBlocks: 14,
+        solution: {
+          main: [
+            { op: 'set', name: 'books', value: 0 },
+            { op: 'repeat', times: 3, body: [{ op: 'move' }, { op: 'right' }, { op: 'move' }, { op: 'collect' }, { op: 'change', name: 'books', by: 1 }, { op: 'left' }, { op: 'left' }, { op: 'move' }, { op: 'right' }, { op: 'move' }] },
+            { op: 'say', text: "{books} books saved" },
+          ], functions: {},
+        },
+        explanation: "The spacing is even this time, so a loop is enough and no function is needed. Choosing the simpler tool is good design.",
+        hints: ["Compare this with the uneven pockets you met earlier. What is different?", "The counter starts before the loop. Where does the announcement go?"],
+      },
+      {
+        id: 'finish-project', stage: 'create', type: 'projectTask', projectSlug: 'logic-game',
+        instructions: "Finish **My First Interactive AI Experience**. It should be a game that somebody else could open, understand and complete. The character is scripted by you, so describe it truthfully in your notes.",
+        steps: ["Run your game and check that it reaches the goal", "Read every “say” line and fix any that break your persona's voice", "Try to remove one block without breaking anything", "Explain in your notes how the logic works and why you chose that maze", "Add one line in your notes about what a real AI guide could do that your scripted one cannot", "Save your project"],
+      },
+      { id: 'compare-self', stage: 'reflect', type: 'reflection', question: "Early in this level you built your first clear prompt. What do you check now that you would not have checked then?", starters: ["At the start, I only…", "Now I also…"], minWords: 15 },
+      { id: 'talk', stage: 'reflect', type: 'parentDiscussion', question: "Show a parent your game and let them play it without help. What confused them, and what will you change?", tip: "Parents: say what you are thinking as you play. It is the most useful feedback a designer can get." },
+    ],
+    optional: ['warm-up'],
+    quiz: [
+      { id: 'q1', type: 'dragDrop', prompt: "Which skill does each job need most?", categories: [{ id: 'prompt', label: "Better prompt" }, { id: 'check', label: "Fact check" }, { id: 'logic', label: "Block logic" }], items: [{ id: 'a', text: "The reply is for adults, but your readers are six", category: 'prompt' }, { id: 'b', text: "The draft says that a bridge is “the longest in Africa”", category: 'check' }, { id: 'c', text: "The character must turn whenever the way is blocked", category: 'logic' }, { id: 'd', text: "The reply is one long paragraph and you wanted a table", category: 'prompt' }, { id: 'e', text: "A quotation has no source", category: 'check' }], explanation: "Name the kind of problem first. A fact check will not fix the wrong format, and a new prompt does not prove a claim.", hints: ["Is the trouble in what was asked, in whether it is true, or in the steps?"] },
+      { id: 'q2', type: 'multipleChoice', question: "“Repeat until goal: if path ahead, move; else, turn right.” On which path would this program get stuck?", options: [{ id: 'a', text: "A straight corridor" }, { id: 'b', text: "A path with one bend to the right" }, { id: 'c', text: "A path where the first bend goes to the left" }], answer: 'c', explanation: "At a left bend it turns right, finds a wall, and turns right again to face the way it came. Then it walks back instead of taking the left path.", hints: ["Trace it at each corner. What is the only turn it knows?"] },
+      { id: 'q3', type: 'trueFalse', statement: "A claim that sounds strange must be false, and a claim that sounds normal must be true.", answer: false, explanation: "The fish store was strange and true. The deposit sounded normal and was invented.", hints: ["Look back at the library fact sheet."] },
+      { id: 'q4', type: 'multipleChoice', question: "Your game character says only the lines you wrote for it. How should you describe it to a friend?", options: [{ id: 'a', text: "“It is a scripted character that follows my rules.”" }, { id: 'b', text: "“It is an AI that understands you.”" }, { id: 'c', text: "“It is a machine learning model that I trained.”" }, { id: 'd', text: "“It is an agent that sets its own goals.”" }], answer: 'a', explanation: "It follows hand-written blocks. No model was trained, nothing is predicted, and the goal was yours.", hints: ["Who decided everything that it says and does?"] },
+    ],
+    parentQuestion: "Which of the three library jobs was hardest, and which skill got you through it?",
+  },
+];

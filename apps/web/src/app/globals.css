@@ -1,0 +1,54 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/gabarito';
+@import '@fontsource-variable/atkinson-hyperlegible-next';
+
+@theme {
+  --color-*: initial;
+  --color-white: #fff;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-ink: #1b2559;
+  --color-ink-deep: #121a42;
+  --color-ink-soft: #2b3878;
+  --color-muted: #525c8a;
+  --color-line: #d3dbf1;
+  --color-tint: #eef2fc;
+  --color-lamp: #ffb31a;
+  --color-lamp-soft: #fff0cc;
+  --color-lamp-ink: #7a4b00;
+  --color-zobo: #c2255c;
+  --color-zobo-soft: #fde6ee;
+  --color-palm: #0b7a55;
+  --color-palm-soft: #dcf3ea;
+  --color-adire: #3d4fb8;
+  --color-adire-soft: #e0e5fb;
+  --font-sans: 'Atkinson Hyperlegible Next Variable', Verdana, sans-serif;
+  --font-display: 'Gabarito Variable', 'Atkinson Hyperlegible Next Variable', 'Trebuchet MS', sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Mono', 'Roboto Mono', Menlo, monospace;
+}
+@layer base {
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body { @apply bg-white font-sans text-[1.0625rem] leading-relaxed text-ink antialiased; }
+  h1, h2, h3, h4 { @apply font-display font-bold leading-[1.12] text-balance; }
+  p, li { text-wrap: pretty; }
+  button, [role='button'], summary { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--color-adire); outline-offset: 2px; border-radius: 6px; }
+  .on-dark :focus-visible { outline-color: var(--color-lamp); }
+  ::selection { background: var(--color-lamp); color: var(--color-ink); }
+}
+@utility wrap { width: 100%; max-width: 74rem; margin-inline: auto; padding-inline: clamp(1rem, 4vw, 2rem); }
+@utility display-1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(2.4rem, 6.2vw, 4.25rem); line-height: 1.02; letter-spacing: -0.02em; }
+@utility display-2 { font-family: var(--font-display); font-weight: 750; font-size: clamp(1.8rem, 3.8vw, 2.75rem); line-height: 1.08; letter-spacing: -0.012em; }
+
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+.calm *, .calm ::before, .calm ::after { animation: none !important; transition: none !important; }
+@keyframes flicker { 0%, 100% { transform: scale(1) rotate(-1deg); } 50% { transform: scale(1.06, 1.1) rotate(1.5deg); } }
+.flame { transform-box: fill-box; transform-origin: 50% 100%; animation: flicker 2.6s ease-in-out infinite; }
+
+/* Blockly and the code editor, matched to the design */
+.blocklySvg { background: #f6f8fe !important; }
+.blocklyToolbox { background: #fff !important; }
+.cm-editor { font-size: 15px; border-radius: 12px; }
+.cm-editor.cm-focused { outline: 3px solid var(--color-adire); outline-offset: 1px; }
+
+@media print { .no-print { display: none !important; } body { background: #fff; } @page { margin: 12mm; } }

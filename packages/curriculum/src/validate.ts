@@ -183,3 +183,25 @@ export async function validateCurriculum(all: LessonSource[], opts: ValidateOpti
   }
   return { issues: out, stats };
 }
+
+/** Checks run before a lesson edited in the admin CMS may be published. Python solutions are not run here. */
+export function publishIssues(lesson: unknown, quiz: unknown): string[] {
+  const out: string[] = [];
+  const l = lessonSchema.safeParse(lesson);
+  const q = quiz === null ? null : quizSchema.safeParse(quiz);
+  for (const r of [l, q]) if (r && !r.success) for (const i of r.error.issues) out.push(`${i.path.join('.')}: ${i.message}`);
+  if (!l.success || (q && !q.success)) return out;
+  const ids = l.data.blocks.map((b) => b.id);
+  if (dupes(ids).length) out.push(`Duplicate block ids: ${dupes(ids).join(', ')}`);
+  for (const r of l.data.completion.requiredBlockIds) { const b = l.data.blocks.find((x) => x.id === r); if (!b) out.push(`Required block "${r}" does not exist`); else if (!isInteractive(b.type)) out.push(`Required block "${r}" cannot be completed`); }
+  if (!l.data.completion.requiredBlockIds.length) out.push('At least one activity must be required, so that opening the lesson does not complete it');
+  if (l.data.completion.quizRequired && !q) out.push('A quiz is required but there is none');
+  for (const b of l.data.blocks) {
+    checkQuestion(b, `Block ${b.id}`, out);
+    if (b.type === 'simulation') checkSimulation(b, `Block ${b.id}`, out);
+    if (b.type === 'blockly') { const r = runProgram(b.stageConfig, b.solution); if (!r.success) out.push(`Block ${b.id}: the solution does not solve the puzzle (${r.message})`); }
+    if (b.type === 'python') for (const t of b.tests) if (t.kind === 'source') try { new RegExp(t.pattern, 'm'); } catch { out.push(`Block ${b.id}: invalid pattern`); }
+  }
+  for (const x of q?.data?.questions ?? []) checkQuestion(x, `Question ${x.id}`, out);
+  return out;
+}

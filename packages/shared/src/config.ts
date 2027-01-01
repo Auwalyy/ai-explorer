@@ -35,7 +35,7 @@ export const ROLE_PERMISSIONS: Record<StaffRole, readonly Permission[]> = {
   support_admin: ['content:read', 'parents:read', 'parents:write', 'students:read', 'students:write', 'certificates:read', 'support:read', 'support:write'],
   finance_admin: ['parents:read', 'payments:read', 'payments:refund', 'products:write', 'coupons:write', 'analytics:read', 'reports:export'],
 };
-export const can = (role: string | undefined, p: Permission) => !!role && (ROLE_PERMISSIONS[role as StaffRole] ?? []).includes(p);
+export const can = (role: string | undefined, p: Permission) => !!role && Object.hasOwn(ROLE_PERMISSIONS, role) && ROLE_PERMISSIONS[role as StaffRole].includes(p);
 
 /** Built-in original illustrations, used as image sources in lessons ("art:market"). */
 export const ART_KEYS = [

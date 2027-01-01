@@ -1,0 +1,23 @@
+'use client';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import { ArrowDown, ArrowUp, Plus } from 'lucide-react';
+import { LEVEL_SLUGS, type LevelSlug } from '@aen/shared';
+import { Act, FormDialog, Head, useCan } from '@/components/admin/shell';
+import { swapped } from '@/components/admin/schema-form';
+import { Button, Failed, Field, inputClass, Loading, Notice, Pill } from '@/components/ui';
+import { api, useApi } from '@/lib/api';
+import { LEVEL_INFO } from '@/lib/content';
+interface Row { id: string; number: number; title: string; levelSlug: LevelSlug; status: 'draft' | 'published'; isFreePreview: boolean; durationMinutes: number; editedInCms: boolean }
+export default function Page() {
+  const [level, setLevel] = useState<LevelSlug>('ai-explorers'), [q, setQ] = useState(''), [order, setOrder] = useState<Row[] | null>(null), [add, setAdd] = useState<{ title: string; levelSlug: LevelSlug } | null>(null), can = useCan(), edit = can('content:write'), r = useRouter();
+  const { data, error, mutate } = useApi<{ items: Row[] }>(`/admin/lessons?${q ? `search=${encodeURIComponent(q)}` : `level=${level}`}`, { keepPreviousData: true });
+  if (error && !data) return <Failed error={error} retry={() => void mutate()} />;
+  const rows = order ?? data?.items;
+  return <><Head title="Lessons" action={edit ? <Button small onClick={() => setAdd({ title: '', levelSlug: level })}><Plus className="size-4" aria-hidden />New lesson</Button> : undefined} />
+    <div className="mb-4 flex flex-wrap gap-3"><select aria-label="Level" disabled={!!order} className={`${inputClass} w-auto`} value={level} onChange={(e) => { setLevel(e.target.value as LevelSlug); setQ(''); }}>{LEVEL_SLUGS.map((s, i) => <option key={s} value={s}>{i + 1}. {LEVEL_INFO[i]!.title}</option>)}</select><input type="search" aria-label="Search all lesson titles" placeholder="Search all lesson titles" disabled={!!order} className={`${inputClass} max-w-sm`} value={q} onChange={(e) => setQ(e.target.value)} />{edit && !q && data && (order ? <><Act look="primary" run={async () => { await api('/admin/lessons/reorder', { body: { levelSlug: level, ids: order.map((x) => x.id) } }); await mutate(); setOrder(null); }}>Save order</Act><Button small look="quiet" onClick={() => setOrder(null)}>Cancel</Button></> : <Button small look="quiet" onClick={() => setOrder(data.items)}>Change order</Button>)}</div>
+    {order && <Notice className="mb-4">Each lesson opens after the one above it, so saving also updates what must be finished first. Progress is kept.</Notice>}
+    {!rows ? <Loading /> : <ol className="overflow-hidden rounded-2xl bg-white">{rows.map((l, i) => <li key={l.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-line px-4 py-2 last:border-0"><span className="w-9 text-right tabular-nums text-muted">{order ? i + 1 : l.number}</span><Link href={`/admin/lessons/${l.id}`} className="min-w-0 flex-1 basis-56 py-2 font-semibold hover:underline">{l.title}</Link>{l.isFreePreview && <Pill colour="marigold">Free</Pill>}<Pill colour={l.status === 'published' ? 'palm' : 'zobo'}>{l.status === 'published' ? 'Published' : 'Draft'}</Pill>{order ? <span className="flex"><button type="button" className="grid size-11 place-items-center rounded-lg hover:bg-tint disabled:opacity-30" disabled={!i} aria-label={`Move ${l.title} up`} onClick={() => setOrder(swapped(order, i, -1))}><ArrowUp className="size-4" /></button><button type="button" className="grid size-11 place-items-center rounded-lg hover:bg-tint disabled:opacity-30" disabled={i === order.length - 1} aria-label={`Move ${l.title} down`} onClick={() => setOrder(swapped(order, i, 1))}><ArrowDown className="size-4" /></button></span> : <Link href={`/admin/lessons/${l.id}/preview`} className="flex min-h-11 items-center px-2 underline">Preview</Link>}</li>)}</ol>}
+    <FormDialog open={!!add} title="New lesson" submit="Create draft" onClose={() => setAdd(null)} save={async () => { const { id } = await api<{ id: string }>('/admin/lessons', { body: add }); r.push(`/admin/lessons/${id}`); }}><Field label="Title"><input className={inputClass} value={add?.title ?? ''} onChange={(e) => setAdd({ ...add!, title: e.target.value })} /></Field><Field label="Level"><select className={inputClass} value={add?.levelSlug} onChange={(e) => setAdd({ ...add!, levelSlug: e.target.value as LevelSlug })}>{LEVEL_INFO.map((l) => <option key={l.slug} value={l.slug}>{l.title}</option>)}</select></Field><p className="text-muted">It stays a draft, and learners cannot see it, until you publish it.</p></FormDialog></>;
+}

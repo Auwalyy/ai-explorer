@@ -1,0 +1,9 @@
+'use client';
+import { useState, type ReactNode } from 'react';
+import { api, ApiFailure, message } from '@/lib/api';
+import { Button, Dialog, Field, inputClass, Notice } from '../ui';
+/** Confirms a serious action with the account password. */
+export function PasswordAction({ label, title, children, path, method, extra, look = 'quiet', confirm, onDone }: { label: string; title: string; children: ReactNode; path: string; method?: string; extra?: object; look?: 'quiet' | 'danger'; confirm: string; onDone: (r: unknown) => void }) {
+  const [open, setOpen] = useState(false), [pw, setPw] = useState(''), [busy, setBusy] = useState(false), [fail, setFail] = useState(''), [field, setField] = useState('');
+  return <><Button look="quiet" small onClick={() => { setOpen(true); setPw(''); setFail(''); setField(''); }}>{label}</Button><Dialog open={open} onClose={() => setOpen(false)} title={title}><form className="space-y-5" onSubmit={async (e) => { e.preventDefault(); setBusy(true); setFail(''); setField(''); try { const r = await api(path, { method: method ?? 'POST', body: { ...extra, password: pw } }); setOpen(false); onDone(r); } catch (x) { const p = x instanceof ApiFailure ? x.fields.password : ''; if (p) setField(p); else setFail(message(x)); } finally { setBusy(false); } }}><div className="space-y-2">{children}</div><Field label="Your account password" error={field}><input className={inputClass} type="password" autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} /></Field>{fail && <Notice tone="bad">{fail}</Notice>}<div className="flex flex-wrap gap-3"><Button type="submit" look={look === 'danger' ? 'danger' : 'primary'} busy={busy} disabled={!pw}>{confirm}</Button><Button look="quiet" onClick={() => setOpen(false)}>Cancel</Button></div></form></Dialog></>;
+}

@@ -172,7 +172,7 @@ export const lessons: LessonSource[] = [
           { id: 'l2', text: "Avoid science words I would need a dictionary for", category: 'limits' },
         ],
         explanation: "Context tells the tool about the world: the rabbit, the reader. Format and limits are about the answer. Format gives its shape, and limits say what it may not do.",
-        hints: ["Tasks start with a doing word.", "Is the piece a fact about the situation, or a rule about the answer?"],
+        hints: ["The task is what you would be left with if you could keep only one piece.", "Is the piece a fact about the situation, or a rule about the answer?"],
       },
       {
         id: 'missing-part', stage: 'experiment', type: 'multipleChoice',
@@ -503,7 +503,7 @@ export const lessons: LessonSource[] = [
       { id: 'talk', stage: 'reflect', type: 'parentDiscussion', question: "What does “tidy your room properly” mean in our house? Agree on three things that can be checked.", tip: "Write the three down. You have just made a format instruction." },
     ],
     quiz: [
-      { id: 'q1', type: 'multipleChoice', question: "Which instruction about length is easiest to check?", options: [{ id: 'a', text: "Keep it brief" }, { id: 'b', text: "Not too many words" }, { id: 'c', text: "Write two sentences" }, { id: 'd', text: "A sensible length" }], answer: 'c', explanation: "You can count two sentences. The others depend on who is reading.", hints: ["Which one has a number in it?"] },
+      { id: 'q1', type: 'multipleChoice', question: "Which instruction about length is easiest to check?", options: [{ id: 'a', text: "Keep it brief" }, { id: 'b', text: "Not too many words" }, { id: 'c', text: "Write two sentences" }, { id: 'd', text: "A sensible length" }], answer: 'c', explanation: "You can count two sentences. The others depend on who is reading.", hints: ["Give the finished answer to two people. Which instruction would they judge in the same way?"] },
       { id: 'q2', type: 'multipleChoice', question: "You want to compare the height, food and lifespan of four animals. Which shape helps most?", options: [{ id: 'a', text: "A table" }, { id: 'b', text: "A poem" }, { id: 'c', text: "One long paragraph" }], answer: 'a', explanation: "One row for each animal and one column for each fact lets you compare at a glance.", hints: ["You need to look across and down."] },
       { id: 'q3', type: 'trueFalse', statement: "If you ask for exactly 100 words, you can be certain you will get exactly 100.", answer: false, explanation: "Tools can miss exact targets. Count when the number matters.", hints: ["What did we say to do after asking for five points?"] },
       { id: 'q4', type: 'matching', prompt: "Match each fuzzy request to a version you can check.", pairs: [{ left: "Make it short", right: "Use at most 40 words" }, { left: "Make it easy", right: "Use only words a seven-year-old knows" }, { left: "Give more detail", right: "Add an example to each point" }], explanation: "Each checkable version keeps the meaning of the fuzzy one and adds a test.", hints: ["Which one is about size, and which about difficulty?"] },

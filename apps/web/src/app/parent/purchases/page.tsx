@@ -1,0 +1,19 @@
+'use client';
+import { useState } from 'react';
+import { Download } from 'lucide-react';
+import { formatDateTime, formatNaira } from '@aen/shared';
+import { Head, Panel } from '@/components/parent/shell';
+import { Button, ButtonLink, Empty, Failed, Loading, Notice, Pill } from '@/components/ui';
+import { useApi } from '@/lib/api';
+interface D { payments: { _id: string; reference: string; product: { name: string; slug: string }; amountKobo: number; status: string; createdAt: string; paidAt?: string; failureReason?: string }[]; entitlements: { _id: string; productName: string; learnerCount: number; status: string; expiresAt: string | null }[]; ebooks: { available: boolean; items: { slug: string; title: string; subtitle: string; description: string }[]; emailStatus: string | null } }
+const LOOK: Record<string, [string, string]> = { paid: ['Paid', 'palm'], pending: ['Waiting', 'marigold'], failed: ['Not completed', 'zobo'], review: ['Being checked', 'marigold'], refunding: ['Refund started', 'adire'], refunded: ['Refunded', 'adire'] };
+export default function Page() {
+  const { data, error, mutate } = useApi<D>('/parent/purchases'); const [busy, setBusy] = useState(''), [fail, setFail] = useState('');
+  if (error && !data) return <Failed error={error} retry={() => void mutate()} />;
+  if (!data) return <Loading />;
+  const get = async (slug: string) => { setBusy(slug); setFail(''); try { const r = await fetch(`/api/v1/parent/ebooks/${slug}/download`); if (!r.ok) throw new Error(); const u = URL.createObjectURL(await r.blob()); const a = document.createElement('a'); a.href = u; a.download = `${slug}.pdf`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 10_000); } catch { setFail('The ebook could not be downloaded. Check your connection and try again.'); } finally { setBusy(''); } };
+  return <div className="space-y-6"><Head title="Purchases" action={<ButtonLink href="/checkout" look="quiet">Choose a package</ButtonLink>} />
+    {data.entitlements.filter((e) => e.status === 'active').map((e) => <Notice key={e._id} tone="good" title={e.productName}>Full course for {e.learnerCount} learner{e.learnerCount === 1 ? '' : 's'}. {e.expiresAt ? `Until ${formatDateTime(e.expiresAt)}.` : 'Access does not expire.'}</Notice>)}
+    <Panel title="Ebooks">{fail && <Notice tone="bad" className="mb-4">{fail}</Notice>}{!data.ebooks.available && <p className="mb-4 text-muted">These open when you buy a package.</p>}<ul className="divide-y-2 divide-line">{data.ebooks.items.map((b) => <li key={b.slug} className="flex flex-wrap items-center justify-between gap-3 py-4"><div className="max-w-xl"><h3 className="text-lg">{b.title}</h3><p className="text-muted">{b.description}</p></div><Button look="quiet" small disabled={!data.ebooks.available} busy={busy === b.slug} onClick={() => void get(b.slug)}><Download className="size-5" aria-hidden />Download PDF</Button></li>)}</ul></Panel>
+    <Panel title="Payment history">{data.payments.length ? <ul className="divide-y-2 divide-line">{data.payments.map((p) => <li key={p._id} className="flex flex-wrap items-center justify-between gap-3 py-4"><div><p className="font-display font-semibold">{p.product.name}, {formatNaira(p.amountKobo)}</p><p className="text-base text-muted">{formatDateTime(p.paidAt ?? p.createdAt)}. <span className="font-mono">{p.reference}</span></p>{p.failureReason && p.status === 'failed' && <p className="text-base">{p.failureReason}</p>}</div><div className="flex items-center gap-3"><Pill colour={LOOK[p.status]?.[1] ?? 'adire'}>{LOOK[p.status]?.[0] ?? p.status}</Pill>{p.status === 'pending' && <ButtonLink small look="quiet" href={`/checkout/complete?reference=${p.reference}`}>Check again</ButtonLink>}</div></li>)}</ul> : <Empty title="No payments yet">Receipts and references will show here.</Empty>}</Panel></div>;
+}

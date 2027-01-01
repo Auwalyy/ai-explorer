@@ -1,0 +1,101 @@
+'use client';
+import { useRouter } from 'next/navigation';
+import { useState, type ReactNode } from 'react';
+import { ArrowRight, CheckCircle2, ChevronLeft, ChevronRight, Lightbulb, MessagesSquare } from 'lucide-react';
+import { words, type PublicBlock, type PublicQuestion } from '@aen/engine';
+import { isInteractive, type Program } from '@aen/shared';
+import { api, message } from '@/lib/api';
+import { useT } from '@/lib/i18n';
+import { PROJECTS } from '@/lib/projects';
+import type { GradeView, ProjectRow } from '@/lib/types';
+import { Art } from '../art';
+import { useLearner } from '../guard';
+import { BlockLab } from '../learn/block-lab';
+import type { Saved } from '../learn/block-canvas';
+import { PythonLab } from '../learn/python-lab';
+import { Markdown } from '../markdown';
+import { Button, inputClass, Notice, Tick } from '../ui';
+import { cx } from '@/lib/style';
+import { Choices } from './controls';
+import { answered, defaultAnswer, QuestionInput } from './questions';
+import { ReadAloud } from './read-aloud';
+import { Simulation } from './simulations';
+
+type Of<T extends string> = Extract<PublicBlock, { type: T }>;
+type Rec = Record<string, unknown>;
+const rec = (v: unknown) => (v && typeof v === 'object' ? (v as Rec) : {});
+
+export function Picture({ src, alt, className }: { src: string; alt: string; className?: string }) {
+  if (src.startsWith('art:')) return <Art name={src.slice(4)} label={alt} className={cx('w-full rounded-2xl', className)} />;
+  // eslint-disable-next-line @next/next/no-img-element -- CMS uploads are served by the API with their own caching
+  return <img src={src} alt={alt} loading="lazy" className={cx('w-full rounded-2xl', className)} />;
+}
+function Story({ b }: { b: Of<'story'> }) {
+  const [i, setI] = useState(0), p = b.panels[i]!, n = b.panels.length, calm = useLearner().preferences.readAloud;
+  return <section aria-label={b.title} className="overflow-hidden rounded-2xl bg-ink text-white on-dark"><div className="p-6 sm:p-8"><h3 className="text-2xl text-lamp">{b.title}</h3><div aria-live="polite" className="min-h-32 py-5">{p.speaker && <p className="mb-1 font-display font-semibold text-lamp">{p.speaker}</p>}<Markdown text={p.text} className="text-xl leading-relaxed" /></div><div className="flex items-center justify-between gap-3"><div className="flex gap-2"><button type="button" aria-label="Previous part" disabled={i === 0} onClick={() => setI(i - 1)} className="grid size-12 place-items-center rounded-xl bg-white/15 hover:bg-white/25 disabled:opacity-30"><ChevronLeft /></button><button type="button" aria-label="Next part" disabled={i === n - 1} onClick={() => setI(i + 1)} className="grid size-12 place-items-center rounded-xl bg-lamp text-ink hover:bg-lamp-soft disabled:opacity-30"><ChevronRight /></button></div><span className="tabular-nums">{i + 1} of {n}</span></div>{calm && <div className="mt-4 text-ink"><ReadAloud key={i} text={p.text} /></div>}</div></section>;
+}
+function PromptBuilder({ b, value, set }: { b: Of<'promptBuilder'>; value: unknown; set: (v: unknown) => void }) {
+  const vals = rec(rec(value).values) as Record<string, string>, [ticks, setTicks] = useState<number[]>([]);
+  const put = (id: string, x: string) => set({ values: { ...vals, [id]: x } });
+  const built = b.template.split(/(\{[a-z0-9-]+\})/g);
+  return <div className="space-y-6"><Markdown text={b.instructions} />{b.fields.map((f) => { const own = vals[f.id] !== undefined && !f.options.includes(vals[f.id]!); return <div key={f.id} className="space-y-2">{f.options.length > 0 && <Choices inline label={f.label} options={f.options.map((o) => ({ value: o, text: o }))} value={vals[f.id]} onChange={(x) => put(f.id, x)} />}{f.allowOwn && <label className="block"><span className={f.options.length ? 'text-base text-muted' : 'font-display text-lg font-semibold'}>{f.options.length ? 'Or write your own' : f.label}</span><input className={cx(inputClass, 'mt-1')} maxLength={200} value={own ? vals[f.id] : ''} onChange={(e) => put(f.id, e.target.value)} /></label>}</div>; })}
+    <div className="rounded-xl bg-ink p-5 text-white"><p className="mb-1 text-sm font-semibold text-lamp">Your prompt</p><p className="whitespace-pre-line break-words text-lg">{built.map((s, i) => { const id = /^\{(.+)\}$/.exec(s)?.[1]; return id ? <span key={i} className={vals[id] ? 'font-semibold text-lamp' : 'text-white/60'}>{vals[id] || `(${b.fields.find((f) => f.id === id)?.label.toLowerCase() ?? id})`}</span> : s; })}</p></div>
+    <fieldset><legend className="font-display font-semibold">Check your own prompt</legend>{b.checklist.map((c, i) => <Tick key={c} label={c} checked={ticks.includes(i)} onChange={() => setTicks(ticks.includes(i) ? ticks.filter((x) => x !== i) : [...ticks, i])} />)}</fieldset></div>;
+}
+function ProjectTask({ b, lessonId, value, set }: { b: Of<'projectTask'>; lessonId: string; value: unknown; set: (v: unknown) => void }) {
+  const done = (rec(value).stepsDone as number[] | undefined) ?? [], r = useRouter(), [busy, setBusy] = useState(false), [err, setErr] = useState(''), p = PROJECTS[b.projectSlug];
+  const open = async () => {
+    setBusy(true); setErr('');
+    try {
+      const { projects } = await api<{ projects: ProjectRow[] }>('/learn/projects');
+      const mine = projects.find((x) => x.slug === b.projectSlug) ?? (await api<{ project: ProjectRow }>('/learn/projects', { body: { slug: b.projectSlug, title: p.first } })).project;
+      r.push(`/learn/projects/${mine._id}?lesson=${lessonId}`);
+    } catch (e) { setErr(message(e)); setBusy(false); }
+  };
+  return <div className="space-y-4"><Markdown text={b.instructions} /><Button look="lamp" busy={busy} onClick={() => void open()}>Open my {p.noun}<ArrowRight className="size-5" aria-hidden /></Button>{err && <Notice tone="bad">{err}</Notice>}<fieldset><legend className="font-display font-semibold">Tick each step when you have done it</legend>{b.steps.map((s, i) => <Tick key={s} label={s} checked={done.includes(i)} onChange={() => set({ stepsDone: done.includes(i) ? done.filter((x) => x !== i) : [...done, i] })} />)}</fieldset></div>;
+}
+export function Hints({ hints }: { hints: readonly string[] }) {
+  const t = useT(), [n, setN] = useState(0);
+  return <div className="space-y-2">{hints.slice(0, n).map((h) => <p key={h} className="flex gap-2.5 rounded-xl bg-lamp-soft px-4 py-3 text-lamp-ink"><Lightbulb className="mt-0.5 size-5 shrink-0" aria-hidden />{h}</p>)}{n < hints.length && <Button look="plain" onClick={() => setN(n + 1)}><Lightbulb className="size-5" aria-hidden />{n ? t('anotherHint') : t('hint')}</Button>}</div>;
+}
+export function Feedback({ r, tries }: { r: GradeView; tries: number }) {
+  return <Notice tone={r.correct ? 'good' : 'warn'} title={r.feedback}>{r.details && r.details.length > 0 && <ul className="mt-1 list-disc space-y-1 pl-5">{r.details.map((d) => <li key={d}>{d}</li>)}</ul>}{r.explanation && (r.correct || tries >= 3) && <Markdown text={r.explanation} className="mt-2" />}</Notice>;
+}
+
+export function LessonBlock({ b, lessonId, value, set, submit, done, required }: { b: PublicBlock; lessonId: string; value: unknown; set: (v: unknown) => void; submit: (v: unknown) => Promise<GradeView>; done: boolean; required: boolean }) {
+  const t = useT(), read = useLearner().preferences.readAloud;
+  const [res, setRes] = useState<GradeView | null>(null), [busy, setBusy] = useState(false), [err, setErr] = useState(''), [tries, setTries] = useState(0);
+  const check = async (v: unknown) => { setBusy(true); setErr(''); try { const r = await submit(v); setRes(r); setTries((n) => n + (r.correct ? 0 : 1)); } catch (e) { setErr(message(e)); } finally { setBusy(false); } };
+  const edit = (v: unknown) => { setRes(null); set(v); };
+
+  if (!isInteractive(b.type)) switch (b.type) {
+    case 'heading': return <h2 className="pt-3 text-2xl sm:text-3xl">{b.text}</h2>;
+    case 'richText': return <div><Markdown text={b.body} className="max-w-[44rem] text-lg" />{read && <div className="mt-3"><ReadAloud text={b.body} /></div>}</div>;
+    case 'image': return <figure><Picture src={b.src} alt={b.alt} className="max-h-96 object-cover" />{b.caption && <figcaption className="mt-2 text-muted">{b.caption}</figcaption>}</figure>;
+    case 'video': case 'audio': return <figure className="space-y-2"><p className="font-display text-lg font-semibold">{b.title}</p>{b.type === 'video' ? <video controls preload="none" src={b.src} className="w-full rounded-2xl bg-ink" /> : <audio controls preload="none" src={b.src} className="w-full" />}<details className="rounded-xl bg-tint px-4 py-3"><summary className="font-semibold">Read the words instead</summary><Markdown text={b.transcript} className="mt-3" /></details></figure>;
+    case 'story': return <Story b={b} />;
+    case 'glossary': return <dl className="grid gap-x-8 gap-y-4 rounded-2xl bg-tint p-5 sm:grid-cols-2 sm:p-6">{b.terms.map((x) => <div key={x.term}><dt className="font-display text-lg font-semibold">{x.term}</dt><dd>{x.meaning}</dd></div>)}</dl>;
+    case 'parentDiscussion': return <aside className="flex gap-4 rounded-2xl bg-palm-soft p-5"><MessagesSquare className="mt-1 size-7 shrink-0 text-palm" aria-hidden /><div><p className="font-display font-semibold">Talk about it at home</p><p className="text-lg">{b.question}</p>{b.tip && <p className="mt-2 text-base">For the grown-up: {b.tip}</p>}</div></aside>;
+    default: return null;
+  }
+  const checkBtn = (v: unknown, can = true) => <Button busy={busy} disabled={!can} onClick={() => void check(v)}>{done && !res ? t('tryAgain') : t('check')}</Button>;
+  let body: ReactNode, title: string | null = null, hints: readonly string[] | null = null;
+  switch (b.type) {
+    case 'multipleChoice': case 'trueFalse': case 'matching': case 'ordering': case 'dragDrop': { const q = b as PublicQuestion; hints = b.hints; body = <><QuestionInput q={q} value={value} onChange={edit} />{checkBtn(defaultAnswer(b, value), answered(q, value))}</>; break; }
+    case 'simulation': title = b.title; hints = b.hints; body = <><Markdown text={b.instructions} /><Simulation setup={b.setup} value={value} onChange={edit} />{checkBtn(value)}</>; break;
+    case 'promptBuilder': body = <><PromptBuilder b={b} value={value} set={edit} />{checkBtn(value)}</>; break;
+    case 'blockly': { title = b.title; hints = b.hints; const v = rec(value); body = <><Markdown text={b.instructions} /><BlockLab stage={b.stageConfig} groups={b.toolbox} saved={(v.workspace as Saved | undefined) ?? null} maxBlocks={b.maxBlocks} onChange={(workspace, program) => edit({ workspace, program })} onFinish={(r, program: Program) => { if (r.success) void check({ workspace: rec(value).workspace, program }); }} /></>; break; }
+    case 'python': { title = b.title; hints = b.hints; const code = (rec(value).code as string | undefined) ?? b.starterCode; body = <><Markdown text={b.instructions} /><PythonLab code={code} starter={b.starterCode} tests={b.tests} samples={b.sampleInputs} onChange={(c) => edit({ code: c, passed: [] })} onTested={(passed) => void check({ code, passed })} /></>; break; }
+    case 'reflection': { const s = (rec(value).text as string | undefined) ?? '', n = words(s); body = <><label className="block"><span className="font-display text-lg font-semibold">{b.question}</span>{b.starters.length > 0 && <span className="mt-2 flex flex-wrap gap-2">{b.starters.map((x) => <button key={x} type="button" className="min-h-11 rounded-lg bg-adire-soft px-3 text-left" onClick={() => edit({ text: s ? `${s} ${x} ` : `${x} ` })}>{x}</button>)}</span>}<textarea className={cx(inputClass, 'mt-3 min-h-36')} maxLength={3000} value={s} onChange={(e) => edit({ text: e.target.value })} /></label><p className="text-base text-muted">{n} {n === 1 ? 'word' : 'words'}. Write at least {b.minWords}. Your parent or guardian may read this, so leave out private details such as your address.</p>{checkBtn({ text: s }, n > 0)}</>; break; }
+    case 'projectTask': title = 'Your project'; body = <><ProjectTask b={b} lessonId={lessonId} value={value} set={edit} />{checkBtn(value)}</>; break;
+    default: return null;
+  }
+  return (
+    <section id={b.id} className={cx('scroll-mt-28 space-y-5 rounded-2xl border-2 p-4 sm:p-7', done ? 'border-palm' : 'border-line')}>
+      {(title || done || !required) && <div className="flex flex-wrap items-center justify-between gap-2">{title ? <h3 className="text-2xl">{title}</h3> : <span />}{done ? <span className="inline-flex items-center gap-1.5 font-display font-semibold text-palm"><CheckCircle2 className="size-5" aria-hidden />{t('done')}</span> : !required && <span className="text-base text-muted">Extra, if you like</span>}</div>}
+      {body}
+      <div aria-live="polite">{err && <Notice tone="bad">{err}</Notice>}{res && <Feedback r={res} tries={tries} />}</div>
+      {hints && !res?.correct && <Hints hints={hints} />}
+    </section>
+  );
+}
