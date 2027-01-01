@@ -57,7 +57,7 @@ export function LearnerLogin() {
       <Field label="Explorer name" hint="For example, bright-kite-4821." error={f.formState.errors.username?.message}><input className={inputClass} autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="username" {...f.register('username')} /></Field>
       <Field label="PIN" error={f.formState.errors.pin?.message}><input className={`${inputClass} font-mono text-2xl tracking-[0.4em]`} type="password" inputMode="numeric" maxLength={6} autoComplete="current-password" {...f.register('pin')} /></Field>
       {failed && <Notice tone="bad">{failed}</Notice>}<Button type="submit" look="lamp" className="w-full" busy={f.formState.isSubmitting}>Start learning</Button>
-    </form><p className="mt-6"><Link className={link} href="/login">I am a parent</Link></p></>;
+    </form><p className="mt-6 flex flex-wrap gap-x-6 gap-y-2"><Link className={link} href="/how-to-play">How to play</Link><Link className={link} href="/login">I am a parent</Link></p></>;
 }
 
 export function ForgotForm() {

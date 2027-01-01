@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Award, BookOpen, Code2, FolderOpen, Home, LogOut, User } from 'lucide-react';
+import { Award, BookOpen, CircleHelp, Code2, FolderOpen, Home, LogOut, User } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { api, enter, message } from '@/lib/api';
 import { useT } from '@/lib/i18n';
@@ -34,8 +34,9 @@ export function LearnerShell({ children }: { children: ReactNode }) {
   return (
     <div className={cx('min-h-dvh bg-page pb-22 lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:pb-0', child.preferences.reduceMotion && 'calm')}>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-lamp focus:p-3">Skip to the lesson</a>
-      <header className="no-print bg-white lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:border-r-2 lg:border-line/70 lg:p-4"><div className="flex h-16 items-center justify-between gap-3 px-4 sm:px-6 lg:mb-4 lg:px-2"><Logo href="/learn/dashboard" /><div className="flex items-center gap-1 lg:hidden"><Link href="/learn/profile" className="flex min-h-11 items-center gap-2 rounded-full px-1.5 font-semibold hover:bg-tint" aria-label={`${child.displayName}: ${t('profile')}`}>{child.avatar ? <AvatarArt name={child.avatar} className="size-10" /> : <User />}</Link><button type="button" aria-label={t('signOut')} title={t('signOut')} className="grid size-11 place-items-center rounded-full hover:bg-tint" onClick={signOut}><LogOut className="size-5" aria-hidden /></button></div></div>
+      <header className="no-print bg-white lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:border-r-2 lg:border-line/70 lg:p-4"><div className="flex h-16 items-center justify-between gap-3 px-4 sm:px-6 lg:mb-4 lg:px-2"><Logo compact href="/learn/dashboard" /><div className="flex items-center gap-1 lg:hidden"><Link href="/learn/how-to-play" aria-label="How to play" title="How to play" className="grid size-11 place-items-center rounded-full hover:bg-tint"><CircleHelp className="size-6" aria-hidden /></Link><Link href="/learn/profile" className="flex min-h-11 items-center gap-2 rounded-full px-1.5 font-semibold hover:bg-tint" aria-label={`${child.displayName}: ${t('profile')}`}>{child.avatar ? <AvatarArt name={child.avatar} className="size-10" /> : <User />}</Link><button type="button" aria-label={t('signOut')} title={t('signOut')} className="grid size-11 place-items-center rounded-full hover:bg-tint" onClick={signOut}><LogOut className="size-5" aria-hidden /></button></div></div>
         <nav aria-label="Explorer" className="hidden flex-1 flex-col gap-1.5 lg:flex">{links(false)}</nav>
+        <Link href="/learn/how-to-play" aria-current={path === '/learn/how-to-play' ? 'page' : undefined} className="mb-2 hidden min-h-12 items-center gap-3 rounded-2xl px-5 font-display font-bold hover:bg-page lg:flex"><CircleHelp className="size-6" aria-hidden />How to play</Link>
         <div className="hidden items-center gap-1 rounded-2xl bg-page p-2 lg:flex"><Link href="/learn/profile" className="flex min-h-12 min-w-0 flex-1 items-center gap-2.5 rounded-xl px-1.5 font-display font-bold hover:bg-white" aria-label={`${child.displayName}: ${t('profile')}`}>{child.avatar ? <AvatarArt name={child.avatar} className="size-10 shrink-0" /> : <User />}<span className="truncate">{child.displayName}</span></Link><button type="button" aria-label={t('signOut')} title={t('signOut')} className="grid size-11 shrink-0 place-items-center rounded-xl text-muted hover:bg-white hover:text-ink" onClick={signOut}><LogOut className="size-5" aria-hidden /></button></div></header>
       <div className="min-w-0"><Offline />{err && <div className="wrap pt-4"><Notice tone="bad">{err}</Notice></div>}
         <main id="main">{children}</main></div>

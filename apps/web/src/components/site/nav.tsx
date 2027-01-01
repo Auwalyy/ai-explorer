@@ -11,7 +11,7 @@ import { ButtonLink } from '../ui';
 import { cx } from '@/lib/style';
 
 const LINKS = [['/how-it-works', 'How it works'], ['/learning-path', 'Learning path'], ['/projects', 'Projects'], ['/for-parents', 'For parents'], ['/pricing', 'Pricing']] as const;
-export const Logo = ({ href = '/' }: { href?: string }) => <Link href={href} className="flex min-h-11 items-center gap-2.5 font-display text-[1.65rem] font-extrabold tracking-tight"><LogoMark className="size-10" />{brand.name}</Link>;
+export const Logo = ({ href = '/', compact }: { href?: string; compact?: boolean }) => <Link href={href} className="flex min-h-11 items-center gap-2.5 font-display text-[1.65rem] font-extrabold tracking-tight"><LogoMark className="size-10" />{compact ? <span className="max-sm:sr-only">{brand.name}</span> : brand.name}</Link>;
 export const homeFor = (me: Me | undefined) => (me?.kind === 'learner' ? ['/learn/dashboard', 'Keep learning'] : me?.kind === 'parent' ? ['/parent/dashboard', 'My dashboard'] : me?.kind === 'staff' ? ['/admin', 'Admin'] : null) as [string, string] | null;
 
 export function SiteNav() {

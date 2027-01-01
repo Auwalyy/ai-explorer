@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { brand } from '@aen/shared';
 import { LogoMark } from '../art';
 const COLS = [
-  ['Learn', [['/how-it-works', 'How it works'], ['/learning-path', 'Learning path'], ['/projects', 'Projects'], ['/play', 'Explorer sign-in']]],
+  ['Learn', [['/how-it-works', 'How it works'], ['/how-to-play', 'How to play'], ['/learning-path', 'Learning path'], ['/projects', 'Projects'], ['/play', 'Explorer sign-in']]],
   ['Parents', [['/for-parents', 'For parents'], ['/pricing', 'Pricing'], ['/faq', 'Questions'], ['/login', 'Parent sign-in']]],
   ['Company', [['/about', 'About'], ['/contact', 'Contact'], ['/contact?topic=school', 'Schools'], ['/certificate', 'Check a certificate']]],
   ['Legal', [['/privacy', 'Privacy'], ['/parent-notice', 'Notice to parents'], ['/terms', 'Terms'], ['/refund-policy', 'Refunds']]],
