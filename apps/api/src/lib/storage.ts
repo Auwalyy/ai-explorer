@@ -4,6 +4,7 @@ import { dirname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { AwsClient } from 'aws4fetch';
 import { env } from '../env';
+import { ApiError } from './http';
 
 const KEY = /^[a-z0-9][a-z0-9/_.-]{0,200}$/;
 const here = dirname(fileURLToPath(import.meta.url));
@@ -18,6 +19,7 @@ const s3 = () => new AwsClient({ accessKeyId: env.S3_ACCESS_KEY_ID!, secretAcces
 const url = (key: string) => { if (!KEY.test(key) || key.includes('..')) throw new Error('Invalid storage key'); return `${env.S3_ENDPOINT!.replace(/\/$/, '')}/${env.S3_BUCKET}/${key}`; };
 
 export async function putFile(key: string, body: Buffer, contentType: string) {
+  if (env.STORAGE_PROVIDER === 'off') throw new ApiError(503, 'uploads_off', 'File uploads are not set up on this site yet.');
   if (env.STORAGE_PROVIDER === 's3') {
     const r = await s3().fetch(url(key), { method: 'PUT', body: new Uint8Array(body), headers: { 'content-type': contentType } });
     if (!r.ok) throw new Error(`Storage upload failed (${r.status})`);
@@ -37,6 +39,7 @@ export async function getFile(key: string): Promise<Buffer | null> {
       if (!r.ok) throw new Error(`Storage read failed (${r.status})`);
       return Buffer.from(await r.arrayBuffer());
     }
+    if (env.STORAGE_PROVIDER === 'off') return null;
     return await readFile(inside(env.STORAGE_LOCAL_DIR, key));
   } catch (e) { if ((e as NodeJS.ErrnoException).code === 'ENOENT') return null; throw e; }
 }

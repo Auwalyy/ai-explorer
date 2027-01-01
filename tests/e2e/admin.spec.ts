@@ -26,6 +26,11 @@ test('staff change a price, make a coupon and refund a payment', async ({ page, 
   const fam = await browser.newPage({ baseURL: 'http://localhost:3210' }); const email = await makeParent(fam); const ref = await buy(fam);
   await staff(page); await page.goto('/admin/coupons'); const code = `E2E-${Date.now().toString(36).toUpperCase()}`; await page.getByRole('button', { name: 'New coupon' }).click(); await page.getByLabel('Code').fill(code); await page.getByLabel('Percent off').fill('10'); await page.getByRole('button', { name: 'Create' }).click(); await expect(page.getByText(code)).toBeVisible();
   const q = await call<{ amountKobo: number }>(fam.request, 'POST', '/quote', { productSlug: 'individual', coupon: code }); expect(q.amountKobo).toBe(2_250_000);
+  await page.goto('/admin/products');
+  for (const [naira, kobo] of [['59000', 5_900_000], ['60000', 6_000_000]] as const) {
+    await page.getByRole('button', { name: 'Edit' }).nth(1).click(); await page.getByLabel('Price in naira').fill(naira); await page.getByRole('button', { name: 'Save' }).click(); await expect(page.getByRole('dialog')).toHaveCount(0);
+    expect((await call<{ amountKobo: number }>(fam.request, 'POST', '/quote', { productSlug: 'family' })).amountKobo).toBe(kobo);
+  }
   await page.goto('/admin/payments'); await page.getByRole('searchbox').fill(email); await page.getByRole('button', { name: 'Search' }).click(); await page.getByRole('link', { name: ref }).click();
   await page.getByRole('button', { name: 'Refund', exact: true }).click(); await page.getByLabel('Reason').fill('Asked within 14 days'); await page.getByRole('button', { name: 'Send refund' }).click(); await expect(page.getByText(/Type the payment reference exactly/)).toBeVisible();
   await page.getByLabel('Type the payment reference to confirm').fill(ref); await page.getByRole('button', { name: 'Send refund' }).click(); await expect(page.getByText(/^Refund of ₦25,000/)).toBeVisible();

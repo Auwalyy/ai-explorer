@@ -26,7 +26,7 @@ spec:
         - name: api
           image: REGION-docker.pkg.dev/PROJECT_ID/ai-explorer/api:TAG
           env:
-            - { name: PORT, value: "4000" }
+            - { name: PORT, value: "4100" }
             - { name: NODE_ENV, value: production }
             - { name: WEB_ORIGIN, value: "https://YOUR-DOMAIN" }
             - { name: NEXT_PUBLIC_BRAND_NAME, value: BRAND }
@@ -45,5 +45,5 @@ spec:
             - { name: RESEND_API_KEY, valueFrom: { secretKeyRef: { name: resend-api-key, key: latest } } }
             - { name: PAYSTACK_SECRET_KEY, valueFrom: { secretKeyRef: { name: paystack-secret-key, key: latest } } }
           resources: { limits: { cpu: "1", memory: 512Mi } }
-          startupProbe: { httpGet: { path: /health/ready, port: 4000 }, periodSeconds: 3, failureThreshold: 20 }
-          livenessProbe: { httpGet: { path: /health/live, port: 4000 }, periodSeconds: 30 }
+          startupProbe: { httpGet: { path: /health/ready, port: 4100 }, periodSeconds: 3, failureThreshold: 20 }
+          livenessProbe: { httpGet: { path: /health/live, port: 4100 }, periodSeconds: 30 }

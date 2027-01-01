@@ -1,3 +1,4 @@
+import { createHash, timingSafeEqual } from 'node:crypto';
 import type { NextFunction, Request, Response } from 'express';
 import mongoose from 'mongoose';
 import { z } from 'zod';
@@ -45,6 +46,19 @@ export function csrf(req: Request, _res: Response, next: NextFunction) {
   if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return next();
   const origin = req.get('origin');
   if ((origin && origin !== env.WEB_ORIGIN) || req.get('sec-fetch-site') === 'cross-site' || req.get('x-aen-client') !== 'web') throw new ApiError(403, 'csrf', 'This request did not come from our website. Refresh the page and try again.');
+  next();
+}
+
+/**
+ * For hosts where the API has its own public address. Only the website knows the secret, so nobody can go around it
+ * and invent a visitor address to escape the sign-in limits.
+ */
+export function onlyFromWebsite(req: Request, _res: Response, next: NextFunction) {
+  if (!env.PROXY_SECRET) return next();
+  const ok = timingSafeEqual(createHash('sha256').update(req.get('x-aen-proxy') ?? '').digest(), createHash('sha256').update(env.PROXY_SECRET).digest());
+  if (!ok) throw new ApiError(404, 'not_found', 'That address does not exist.');
+  const ip = req.get('x-aen-client-ip');
+  if (ip) Object.defineProperty(req, 'ip', { value: ip, configurable: true });
   next();
 }
 

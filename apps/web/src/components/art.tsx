@@ -6,20 +6,22 @@ const C = { ink: '#1b2559', soft: '#2b3878', lamp: '#ffb31a', glow: '#ffd98a', z
 
 const Flame = ({ x, y, s = 1, still }: { x: number; y: number; s?: number; still?: boolean }) => <g transform={`translate(${x} ${y}) scale(${s})`}><g className={still ? undefined : 'flame'}><path d="M0-22C9-11 12-4 9 4 7 10-7 10-9 4-12-4-5-9 0-22Z" fill={C.lamp} /><path d="M0-9C4-3 5 1 3 4 1 7-3 6-4 3-5-1-2-3 0-9Z" fill={C.white} /></g></g>;
 
+/** Tila's metal parts. Lighter on night scenes, so they do not vanish. */
+const TIN = 'var(--tila-tin, #1b2559)';
 /** Tila, the lantern guide: a tin lamp with a glass body, a handle and a curious face. */
 export function Tila({ className, mood = 'happy', title }: { className?: string; mood?: 'happy' | 'think' | 'wow'; title?: string }) {
   return (
     <svg viewBox="0 0 160 190" className={className} role={title ? 'img' : undefined} aria-hidden={title ? undefined : true} aria-label={title}>
-      <path d="M44 46C44 6 116 6 116 46" fill="none" stroke={C.ink} strokeWidth="7" strokeLinecap="round" />
-      <path d="M52 44h56l-8-16H60Z" fill={C.zobo} /><rect x="44" y="42" width="72" height="13" rx="6" fill={C.ink} />
+      <path d="M44 46C44 6 116 6 116 46" fill="none" stroke={TIN} strokeWidth="7" strokeLinecap="round" />
+      <path d="M52 44h56l-8-16H60Z" fill={C.zobo} /><rect x="44" y="42" width="72" height="13" rx="6" fill={TIN} />
       <path d="M50 55h60c16 22 16 66 0 88H50c-16-22-16-66 0-88Z" fill={C.glow} /><path d="M58 62h16c-10 20-10 54 0 74H58c-11-20-11-54 0-74Z" fill={C.white} opacity=".55" />
       <Flame x={80} y={84} s={1.15} />
-      <circle cx="64" cy="108" r="6.5" fill={C.ink} /><circle cx="96" cy="108" r="6.5" fill={C.ink} /><circle cx="66" cy="106" r="2" fill={C.white} /><circle cx="98" cy="106" r="2" fill={C.white} />
+      <g className="tila-eyes"><g className="blink"><circle cx="64" cy="108" r="7.5" fill={C.ink} /><circle cx="96" cy="108" r="7.5" fill={C.ink} /><circle cx="66.5" cy="105.5" r="2.6" fill={C.white} /><circle cx="98.5" cy="105.5" r="2.6" fill={C.white} /></g></g><g fill={C.zobo} opacity=".28"><ellipse cx="54" cy="119" rx="6" ry="3.6" /><ellipse cx="106" cy="119" rx="6" ry="3.6" /></g>
       {mood === 'happy' && <path d="M68 121c6 8 18 8 24 0" fill="none" stroke={C.ink} strokeWidth="4.5" strokeLinecap="round" />}
       {mood === 'think' && <><path d="M72 124h14" stroke={C.ink} strokeWidth="4.5" strokeLinecap="round" /><path d="M88 95l14-4" stroke={C.ink} strokeWidth="4" strokeLinecap="round" /></>}
       {mood === 'wow' && <ellipse cx="80" cy="124" rx="6" ry="7.5" fill={C.ink} />}
-      <rect x="38" y="140" width="84" height="16" rx="7" fill={C.ink} /><path d="M46 156h68l8 20H38Z" fill={C.zobo} /><g fill={C.lamp}><circle cx="62" cy="167" r="3.5" /><circle cx="80" cy="167" r="3.5" /><circle cx="98" cy="167" r="3.5" /></g>
-      <path d="M36 116c-14 2-20-6-20-18" fill="none" stroke={C.ink} strokeWidth="6" strokeLinecap="round" /><path d="M124 116c14 4 22 0 24-8" fill="none" stroke={C.ink} strokeWidth="6" strokeLinecap="round" />
+      <rect x="38" y="140" width="84" height="16" rx="7" fill={TIN} /><path d="M46 156h68l8 20H38Z" fill={C.zobo} /><g fill={C.lamp}><circle cx="62" cy="167" r="3.5" /><circle cx="80" cy="167" r="3.5" /><circle cx="98" cy="167" r="3.5" /></g>
+      <path d="M36 116c-14 2-20-6-20-18" fill="none" stroke={TIN} strokeWidth="6" strokeLinecap="round" /><path className={mood === 'think' ? undefined : 'wave'} d="M124 116c14 2 20-6 20-18" fill="none" stroke={TIN} strokeWidth="6" strokeLinecap="round" />
     </svg>
   );
 }

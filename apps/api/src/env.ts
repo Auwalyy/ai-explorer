@@ -2,28 +2,31 @@ import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { z } from 'zod';
 
-for (const f of ['.env', '../../.env']) { const p = resolve(process.cwd(), f); if (existsSync(p)) { process.loadEnvFile(p); break; } }
+// Automatic tests never read .env, so they cannot reach a real database or service.
+if (process.env.NODE_ENV !== 'test' && process.env.EPHEMERAL_DB !== 'true') for (const f of ['.env', '../../.env']) { const p = resolve(process.cwd(), f); if (existsSync(p)) { process.loadEnvFile(p); break; } }
 
 const flag = z.enum(['true', 'false']).default('false').transform((v) => v === 'true');
 const opt = z.string().optional().transform((v) => v || undefined);
 const schema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
-  PORT: z.coerce.number().default(4000),
+  PORT: z.coerce.number().default(4100),
   MONGODB_URI: z.string().default('mongodb://127.0.0.1:27018/ai-explorer'),
   WEB_ORIGIN: z.url().default('http://localhost:3000'),
   /** Mixed into stored token and IP hashes. */
   SESSION_SECRET: z.string().default('dev-only-secret-change-me-please-0000'),
   TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(1),
+  /** Shared with the website. When set, the API answers only requests that came through it. */
+  PROXY_SECRET: opt,
   LOG_LEVEL: z.string().default('info'),
   EMAIL_PROVIDER: z.enum(['resend', 'outbox']).default('outbox'),
   RESEND_API_KEY: opt,
-  EMAIL_FROM: z.string().default('Fitila <hello@example.com>'),
+  EMAIL_FROM: z.string().default('ExplorerKids <hello@example.com>'),
   PAYMENTS_PRIMARY: z.enum(['paystack', 'flutterwave', 'sandbox']).default('paystack'),
   PAYMENTS_SANDBOX: flag,
   PAYSTACK_SECRET_KEY: opt,
   FLUTTERWAVE_SECRET_KEY: opt,
   FLUTTERWAVE_WEBHOOK_HASH: opt,
-  STORAGE_PROVIDER: z.enum(['local', 's3']).default('local'),
+  STORAGE_PROVIDER: z.enum(['local', 's3', 'off']).default('local'),
   STORAGE_LOCAL_DIR: z.string().default('.data/uploads'),
   S3_ENDPOINT: opt, S3_BUCKET: opt, S3_REGION: z.string().default('auto'), S3_ACCESS_KEY_ID: opt, S3_SECRET_ACCESS_KEY: opt,
   ERROR_WEBHOOK_URL: opt,
@@ -41,7 +44,9 @@ export function parseEnv(source: NodeJS.ProcessEnv): Env {
     if (e.PAYMENTS_SANDBOX || e.PAYMENTS_PRIMARY === 'sandbox') bad.push('Sandbox payments cannot be enabled in production');
     if (!e.WEB_ORIGIN.startsWith('https://')) bad.push('WEB_ORIGIN must use https');
     if (e.EMAIL_PROVIDER === 'outbox') bad.push('EMAIL_PROVIDER must be a real provider');
-    if (e.STORAGE_PROVIDER === 'local') bad.push('STORAGE_PROVIDER must be s3 (local disk is not durable)');
+    if (e.STORAGE_PROVIDER === 'local') bad.push('STORAGE_PROVIDER must be s3 or off (local disk is not durable)');
+    if (e.PROXY_SECRET && e.PROXY_SECRET.length < 32) bad.push('PROXY_SECRET must be a random value of 32+ characters');
+    if (source.RENDER && !e.PROXY_SECRET) bad.push('PROXY_SECRET is required on Render, because the API has a public address');
     if (!source.MONGODB_URI) bad.push('MONGODB_URI is required');
   }
   if (bad.length) throw new Error(`Invalid environment:\n- ${bad.join('\n- ')}`);

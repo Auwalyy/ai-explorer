@@ -20,5 +20,5 @@ COPY --from=build /app/apps/api/dist apps/api/dist
 COPY apps/api/assets apps/api/assets
 WORKDIR /app/apps/api
 USER node
-EXPOSE 4000
+EXPOSE 4100
 CMD ["node", "--enable-source-maps", "dist/server.mjs"]

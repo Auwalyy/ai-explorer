@@ -18,7 +18,7 @@ services:
       STORAGE_LOCAL_DIR: /tmp/uploads
     depends_on: { mongo: { condition: service_healthy } }
   web:
-    build: { context: .., dockerfile: infrastructure/web.Dockerfile, args: { API_INTERNAL_URL: "http://api:4000", NEXT_PUBLIC_SITE_URL: "http://localhost:3000" } }
+    build: { context: .., dockerfile: infrastructure/web.Dockerfile, args: { API_INTERNAL_URL: "http://api:4100", NEXT_PUBLIC_SITE_URL: "http://localhost:3000" } }
     ports: ["3000:3000"]
     depends_on: [api]
 volumes: { mongo: {} }

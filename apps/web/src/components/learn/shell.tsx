@@ -11,6 +11,7 @@ import { Logo } from '../site/nav';
 import { Notice } from '../ui';
 import { cx } from '@/lib/style';
 const NAV = [['/learn/dashboard', 'home', Home, []], ['/learn/levels', 'lessons', BookOpen, ['/learn/lessons']], ['/learn/projects', 'projects', FolderOpen, []], ['/learn/playground/blocks', 'playground', Code2, ['/learn/playground']], ['/learn/achievements', 'awards', Award, ['/learn/certificates']]] as const;
+const HUES = [['bg-lamp', 'bg-lamp-soft text-lamp-ink'], ['bg-zobo text-white', 'bg-zobo-soft text-zobo'], ['bg-palm text-white', 'bg-palm-soft text-palm'], ['bg-adire text-white', 'bg-adire-soft text-adire'], ['bg-lamp', 'bg-lamp-soft text-lamp-ink']] as const;
 export const DRAFTS = 'aen-drafts:';
 export function useLearnerSignOut() {
   return async () => {
@@ -28,15 +29,17 @@ function Offline() {
 }
 export function LearnerShell({ children }: { children: ReactNode }) {
   const child = useLearner(), t = useT(), path = usePathname(), out = useLearnerSignOut(), [err, setErr] = useState('');
-  const links = (bar: boolean) => NAV.map(([h, k, I, also]) => { const on = path.startsWith(h) || also.some((a) => path.startsWith(a)); return <Link key={h} href={h} aria-current={on ? 'page' : undefined} className={bar ? cx('flex min-h-15 flex-1 flex-col items-center justify-center gap-0.5 text-sm font-semibold', on ? 'text-ink' : 'text-muted') : cx('flex min-h-11 items-center gap-2 rounded-lg px-3 font-display font-medium', on ? 'bg-lamp' : 'hover:bg-tint')}><span className={cx(bar && 'rounded-full px-4 py-0.5', bar && on && 'bg-lamp')}><I className="size-5" aria-hidden /></span>{t(k)}</Link>; });
+  const links = (bar: boolean) => NAV.map(([h, k, I, also], n) => { const on = path.startsWith(h) || also.some((a) => path.startsWith(a)); return <Link key={h} href={h} aria-current={on ? 'page' : undefined} className={bar ? cx('flex min-h-17 flex-1 flex-col items-center justify-center gap-0.5 text-sm font-semibold', on ? 'text-ink' : 'text-muted') : cx('group flex min-h-14 items-center gap-3 rounded-2xl px-3 font-display text-lg font-bold transition-colors', on ? 'bg-lamp-soft' : 'hover:bg-page')}><span className={cx('grid place-items-center transition-transform', bar ? 'h-8 w-14 rounded-full' : 'size-10 rounded-xl group-hover:-rotate-6 group-hover:scale-110', on ? HUES[n]![0] : bar ? '' : HUES[n]![1])}><I className="size-5.5" aria-hidden /></span>{t(k)}</Link>; });
+  const signOut = () => void out().catch((e: unknown) => setErr(message(e)));
   return (
-    <div className={cx('min-h-dvh bg-white pb-20 md:pb-0', child.preferences.reduceMotion && 'calm')}>
+    <div className={cx('min-h-dvh bg-page pb-22 lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:pb-0', child.preferences.reduceMotion && 'calm')}>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-lamp focus:p-3">Skip to the lesson</a>
-      <header className="no-print border-b border-line bg-white"><div className="wrap flex h-16 items-center justify-between gap-3"><Logo href="/learn/dashboard" /><nav aria-label="Explorer" className="hidden gap-1 md:flex">{links(false)}</nav>
-        <div className="flex items-center gap-1"><Link href="/learn/profile" className="flex min-h-11 items-center gap-2 rounded-lg px-2 font-semibold hover:bg-tint" aria-label={`${child.displayName}: ${t('profile')}`}>{child.avatar ? <AvatarArt name={child.avatar} className="size-9" /> : <User />}<span className="hidden max-w-32 truncate lg:block">{child.displayName}</span></Link><button type="button" aria-label={t('signOut')} title={t('signOut')} className="grid size-11 place-items-center rounded-lg hover:bg-tint" onClick={() => void out().catch((e: unknown) => setErr(message(e)))}><LogOut className="size-5" aria-hidden /></button></div></div></header>
-      <Offline />{err && <div className="wrap pt-4"><Notice tone="bad">{err}</Notice></div>}
-      <main id="main">{children}</main>
-      <nav aria-label="Explorer" className="no-print fixed inset-x-0 bottom-0 z-30 flex border-t border-line bg-white pb-[env(safe-area-inset-bottom)] md:hidden">{links(true)}</nav>
+      <header className="no-print bg-white lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:border-r-2 lg:border-line/70 lg:p-4"><div className="flex h-16 items-center justify-between gap-3 px-4 sm:px-6 lg:mb-4 lg:px-2"><Logo href="/learn/dashboard" /><div className="flex items-center gap-1 lg:hidden"><Link href="/learn/profile" className="flex min-h-11 items-center gap-2 rounded-full px-1.5 font-semibold hover:bg-tint" aria-label={`${child.displayName}: ${t('profile')}`}>{child.avatar ? <AvatarArt name={child.avatar} className="size-10" /> : <User />}</Link><button type="button" aria-label={t('signOut')} title={t('signOut')} className="grid size-11 place-items-center rounded-full hover:bg-tint" onClick={signOut}><LogOut className="size-5" aria-hidden /></button></div></div>
+        <nav aria-label="Explorer" className="hidden flex-1 flex-col gap-1.5 lg:flex">{links(false)}</nav>
+        <div className="hidden items-center gap-1 rounded-2xl bg-page p-2 lg:flex"><Link href="/learn/profile" className="flex min-h-12 min-w-0 flex-1 items-center gap-2.5 rounded-xl px-1.5 font-display font-bold hover:bg-white" aria-label={`${child.displayName}: ${t('profile')}`}>{child.avatar ? <AvatarArt name={child.avatar} className="size-10 shrink-0" /> : <User />}<span className="truncate">{child.displayName}</span></Link><button type="button" aria-label={t('signOut')} title={t('signOut')} className="grid size-11 shrink-0 place-items-center rounded-xl text-muted hover:bg-white hover:text-ink" onClick={signOut}><LogOut className="size-5" aria-hidden /></button></div></header>
+      <div className="min-w-0"><Offline />{err && <div className="wrap pt-4"><Notice tone="bad">{err}</Notice></div>}
+        <main id="main">{children}</main></div>
+      <nav aria-label="Explorer" className="no-print fixed inset-x-0 bottom-0 z-30 flex border-t-2 border-line/70 bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">{links(true)}</nav>
     </div>
   );
 }

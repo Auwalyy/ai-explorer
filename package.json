@@ -21,6 +21,7 @@
     "test:e2e": "playwright test",
     "curriculum:validate": "tsx packages/curriculum/src/validate-cli.ts",
     "seed": "npm run seed -w @aen/api",
+    "seed:demo": "npm run seed:demo -w @aen/api",
     "admin:create": "npm run admin:create -w @aen/api",
     "ebooks:build": "tsx scripts/build-ebooks.ts"
   },

@@ -10,7 +10,7 @@ COPY apps/web/package.json apps/web/
 RUN npm ci --ignore-scripts
 COPY . .
 # These are fixed when the image is built. Changing one means building again.
-ARG API_INTERNAL_URL=http://127.0.0.1:4000
+ARG API_INTERNAL_URL=http://127.0.0.1:4100
 ARG NEXT_PUBLIC_BRAND_NAME=
 ARG NEXT_PUBLIC_SUPPORT_EMAIL=
 ARG NEXT_PUBLIC_SITE_URL=

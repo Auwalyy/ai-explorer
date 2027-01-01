@@ -11,7 +11,7 @@ import { ButtonLink } from '../ui';
 import { cx } from '@/lib/style';
 
 const LINKS = [['/how-it-works', 'How it works'], ['/learning-path', 'Learning path'], ['/projects', 'Projects'], ['/for-parents', 'For parents'], ['/pricing', 'Pricing']] as const;
-export const Logo = ({ href = '/' }: { href?: string }) => <Link href={href} className="flex min-h-11 items-center gap-2.5 font-display text-2xl font-extrabold tracking-tight"><LogoMark className="size-9" />{brand.name}</Link>;
+export const Logo = ({ href = '/' }: { href?: string }) => <Link href={href} className="flex min-h-11 items-center gap-2.5 font-display text-[1.65rem] font-extrabold tracking-tight"><LogoMark className="size-10" />{brand.name}</Link>;
 export const homeFor = (me: Me | undefined) => (me?.kind === 'learner' ? ['/learn/dashboard', 'Keep learning'] : me?.kind === 'parent' ? ['/parent/dashboard', 'My dashboard'] : me?.kind === 'staff' ? ['/admin', 'Admin'] : null) as [string, string] | null;
 
 export function SiteNav() {
@@ -21,11 +21,11 @@ export function SiteNav() {
   const home = homeFor(me);
   const actions = home ? <ButtonLink href={home[0]} small>{home[1]}</ButtonLink> : <><ButtonLink href="/login" look="plain">Sign in</ButtonLink><ButtonLink href="/register" small>Start free</ButtonLink></>;
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-white">
+    <header className="sticky top-0 z-40 bg-white/95 shadow-[0_1px_0_var(--color-line)] backdrop-blur">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-lamp focus:p-3">Skip to content</a>
-      <div className="wrap flex h-16 items-center justify-between gap-4">
+      <div className="wrap flex h-18 items-center justify-between gap-4">
         <Logo />
-        <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">{LINKS.map(([h, t]) => <Link key={h} href={h} aria-current={path.startsWith(h) ? 'page' : undefined} className={cx('flex min-h-11 items-center rounded-lg px-3 font-display font-medium hover:bg-tint', path.startsWith(h) && 'bg-tint')}>{t}</Link>)}</nav>
+        <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">{LINKS.map(([h, t]) => <Link key={h} href={h} aria-current={path.startsWith(h) ? 'page' : undefined} className={cx('flex min-h-11 items-center rounded-full px-4 font-display font-semibold transition-colors hover:bg-tint', path.startsWith(h) && 'bg-lamp-soft')}>{t}</Link>)}</nav>
         <div className="hidden items-center gap-5 lg:flex">{actions}</div>
         <button type="button" className="grid size-11 place-items-center rounded-lg hover:bg-tint lg:hidden" aria-expanded={open} aria-controls="menu" aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen(!open)}>{open ? <X aria-hidden /> : <Menu aria-hidden />}</button>
       </div>

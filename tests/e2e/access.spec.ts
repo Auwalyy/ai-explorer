@@ -23,3 +23,7 @@ test('private pages send a strict content policy', async ({ request }) => {
   expect(h['content-security-policy']).toMatch(/script-src 'self' 'nonce-[^']+' 'strict-dynamic'/); expect(h['x-frame-options']).toBe('DENY');
   expect((await request.get('/workers/python.js')).headers()['content-security-policy']).toContain("default-src 'none'");
 });
+test('public pages show lessons and prices from the API', async ({ page }) => {
+  for (const level of ['ai-explorers', 'prompt-creators', 'ai-builders', 'future-creators']) { await page.goto(`/learning-path/${level}`); await expect(page.locator('section', { has: page.getByRole('heading', { name: 'The 25 lessons' }) }).locator('ol > li')).toHaveCount(25); }
+  await page.goto('/pricing'); await expect(page.getByText('₦25,000').first()).toBeVisible();
+});

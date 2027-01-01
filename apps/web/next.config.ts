@@ -1,6 +1,8 @@
 import type { NextConfig } from 'next';
 
-const api = process.env.API_INTERNAL_URL ?? 'http://localhost:4000';
+const api = (process.env.API_INTERNAL_URL ?? 'http://localhost:4100').replace(/\/$/, '');
+// A missing address would build a site whose lessons never load, so stop the build instead.
+if (process.env.VERCEL) for (const k of ['API_INTERNAL_URL', 'PROXY_SECRET']) if (!process.env[k]) throw new Error(`Set ${k} in the Vercel project settings. See docs/DEPLOYMENT.md.`);
 const common = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },

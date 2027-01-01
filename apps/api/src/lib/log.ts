@@ -4,7 +4,7 @@ export const log = pino({
   level: env.NODE_ENV === 'test' ? 'silent' : env.LOG_LEVEL,
   // Google Cloud Logging reads "severity".
   formatters: { level: (label) => ({ severity: label.toUpperCase() }) },
-  redact: ['req.headers.cookie', 'req.headers.authorization', 'res.headers["set-cookie"]', '*.password', '*.pin'],
+  redact: ['req.headers.cookie', 'req.headers["x-aen-proxy"]', 'req.headers.authorization', 'res.headers["set-cookie"]', '*.password', '*.pin'],
 });
 /** Error monitoring hook: posts a summary without personal data to any webhook-based monitor. */
 export function reportError(err: unknown, context: Record<string, unknown> = {}) {

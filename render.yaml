@@ -1,0 +1,28 @@
+# The API on Render. In Render: New > Blueprint, then choose this repository.
+# Render asks for every value marked "sync: false". See docs/DEPLOYMENT.md.
+services:
+  - type: web
+    name: explorerkids-api
+    runtime: node
+    region: frankfurt
+    # The free plan sleeps after 15 quiet minutes, and the next visitor waits about a minute.
+    # Email retries, payment checks and data retention also stop while it sleeps. Use "starter" (paid) before launch.
+    plan: free
+    # Adding lessons is safe to repeat, and keeps anything staff have edited.
+    buildCommand: npm ci --include=dev --ignore-scripts && npm run build -w @aen/api && cd apps/api && node dist/seed.mjs
+    startCommand: cd apps/api && node --enable-source-maps dist/server.mjs
+    healthCheckPath: /health/ready
+    envVars:
+      - { key: NODE_ENV, value: production }
+      - { key: NODE_VERSION, value: "24" }
+      - { key: SESSION_SECRET, generateValue: true }
+      - { key: PROXY_SECRET, generateValue: true } # copy this one to Vercel
+      - { key: MONGODB_URI, sync: false }
+      - { key: WEB_ORIGIN, sync: false } # https address of the Vercel site, no slash at the end
+      - { key: EMAIL_PROVIDER, value: resend }
+      - { key: RESEND_API_KEY, sync: false }
+      - { key: EMAIL_FROM, sync: false } # ExplorerKids <hello@your-domain>
+      - { key: NEXT_PUBLIC_SUPPORT_EMAIL, sync: false }
+      - { key: PAYMENTS_PRIMARY, value: paystack }
+      - { key: PAYSTACK_SECRET_KEY, sync: false }
+      - { key: STORAGE_PROVIDER, value: "off" } # change to s3 and add the S3_ values to let staff upload files

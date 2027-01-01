@@ -18,9 +18,9 @@ export function Stage({ stage, frame, character = 'lamp', taken }: { stage: Stag
   stage.grid.forEach((r, y) => { const x = r.indexOf('S'); if (x >= 0) { sx = x; sy = y; } });
   const at = frame ?? { x: sx, y: sy, facing: stage.facing, say: undefined, event: 'start' as const };
   return (
-    <svg viewBox={`0 0 ${w * 50} ${h * 50}`} className="max-h-96 w-full rounded-xl bg-tint" role="img" aria-label={`Map, ${w} squares wide and ${h} high. The character is in column ${at.x + 1}, row ${at.y + 1}, facing ${NAMES[at.facing]}.`}>
+    <svg viewBox={`0 0 ${w * 50} ${h * 50}`} className="max-h-96 w-full rounded-3xl border-4 border-white bg-[#8ccfae] shadow-card" role="img" aria-label={`Map, ${w} squares wide and ${h} high. The character is in column ${at.x + 1}, row ${at.y + 1}, facing ${NAMES[at.facing]}.`}>
       {stage.grid.flatMap((r, y) => r.split('').map((c, x) => <g key={`${x}-${y}`} transform={`translate(${x * 50} ${y * 50})`}>
-        <rect x="1.500" y="1.500" width="47" height="47" rx="7" fill={c === '#' ? '#1b2559' : '#fff'} />{c === '#' && <path d="M12 14h26M12 25h26M12 36h26" stroke="#3d4fb8" strokeWidth="3" strokeDasharray="9 5" />}
+        <rect x="1.500" y="1.500" width="47" height="47" rx="7" fill={c === '#' ? '#0b7a55' : (x + y) % 2 ? '#e3f5ea' : '#d2eede'} />{c === '#' && <path d="M12 14h26M12 25h26M12 36h26" stroke="#3aa67c" strokeWidth="3" strokeDasharray="9 5" />}
         {c === 'G' && <><path d="M17 40V10" stroke="#1b2559" strokeWidth="3.500" strokeLinecap="round" /><path d="M18 10l20 7-20 8Z" fill="#c2255c" /></>}
         {c === '*' && !taken.has(`${x},${y}`) && <path d="M25 8c9 9 11 17 8 23-3 6-13 6-16 0-3-6-1-14 8-23Z" fill="#ffb31a" stroke="#b87400" strokeWidth="2" />}</g>))}
       <g style={{ transform: `translate(${at.x * 50}px, ${at.y * 50}px)`, transition: 'transform 220ms ease-in-out' }}>

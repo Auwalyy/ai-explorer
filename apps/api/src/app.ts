@@ -4,7 +4,7 @@ import helmet from 'helmet';
 import mongoose from 'mongoose';
 import { pinoHttp } from 'pino-http';
 import { env, isProd } from './env';
-import { ApiError, csrf, errorHandler, guardBody } from './lib/http';
+import { ApiError, csrf, errorHandler, guardBody, onlyFromWebsite } from './lib/http';
 import { log } from './lib/log';
 import { loadSession } from './lib/session';
 import { admin } from './routes/admin';
@@ -24,6 +24,7 @@ export function createApp() {
   app.get('/health/ready', (_req, res) => { const ok = mongoose.connection.readyState === 1; res.status(ok ? 200 : 503).json({ status: ok ? 'ok' : 'database unavailable' }); });
 
   const v1 = express.Router();
+  v1.use(onlyFromWebsite);
   v1.use('/webhooks', webhooks);
   v1.use((_req, res, next) => { res.set('cache-control', 'no-store'); next(); });
   v1.use(express.json({ limit: '300kb' }), cookieParser(), guardBody, csrf, loadSession);

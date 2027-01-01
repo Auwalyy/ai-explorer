@@ -1,7 +1,7 @@
 /** Everything brand-specific lives here and can be overridden by environment. */
 // Written out in full because the web build replaces these names by exact text.
 export const brand = {
-  name: process.env.NEXT_PUBLIC_BRAND_NAME || 'Fitila',
+  name: process.env.NEXT_PUBLIC_BRAND_NAME || 'ExplorerKids',
   tagline: 'Light up what’s inside AI.',
   mascot: 'Tila',
   supportEmail: process.env.NEXT_PUBLIC_SUPPORT_EMAIL || 'support@example.com',

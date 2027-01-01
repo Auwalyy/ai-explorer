@@ -104,11 +104,10 @@ export async function levelRecords(childId: Types.ObjectId): Promise<LevelRecord
 
 export const CERTIFICATE_TITLES: Record<CertificateKind, string> = { 'level-1': 'Level 1: AI Explorers', 'level-2': 'Level 2: Prompt Creators', 'level-3': 'Level 3: AI Builders', 'full-course': 'Full Course: Future Creator' };
 
-/** Awards whatever has genuinely been earned. Unique indexes make repeat calls harmless. */
-export async function evaluateMilestones(child: ChildDoc) {
-  const [progress, projects, records, had, certs] = await Promise.all([
-    Progress.find({ childId: child._id }, { status: 1, lessonNumber: 1, lessonId: 1, blockTypes: 1 }).lean(), Project.find({ childId: child._id, status: 'complete' }, { slug: 1 }).lean(), levelRecords(child._id),
-    Award.find({ childId: child._id }).distinct('achievementId'), Certificate.find({ childId: child._id }).distinct('kind'),
+/** What this learner's records have earned so far, worked out without saving anything. */
+export async function earnedSoFar(childId: Types.ObjectId) {
+  const [progress, projects, records] = await Promise.all([
+    Progress.find({ childId }, { status: 1, lessonNumber: 1, lessonId: 1, blockTypes: 1 }).lean(), Project.find({ childId, status: 'complete' }, { slug: 1 }).lean(), levelRecords(childId),
   ]);
   const activityCounts: Record<string, number> = {}, simulationCounts: Record<string, number> = {};
   for (const p of progress) for (const k of Object.values((p.blockTypes ?? {}) as Record<string, string>)) {
@@ -116,11 +115,16 @@ export async function evaluateMilestones(child: ChildDoc) {
     activityCounts[type] = (activityCounts[type] ?? 0) + 1;
     if (sim) simulationCounts[sim] = (simulationCounts[sim] ?? 0) + 1;
   }
-  const earned = earnedAchievements({ completedLessons: progress.filter((p) => p.status === 'complete').map((p) => Number(p.lessonId.slice(7))), activityCounts, simulationCounts, completedProjects: projects.map((p) => p.slug as ProjectSlug) }).filter((a) => !had.includes(a));
+  return { achievements: earnedAchievements({ completedLessons: progress.filter((p) => p.status === 'complete').map((p) => Number(p.lessonId.slice(7))), activityCounts, simulationCounts, completedProjects: projects.map((p) => p.slug as ProjectSlug) }), certificates: earnedCertificates(records) };
+}
+/** Awards whatever has genuinely been earned. Unique indexes make repeat calls harmless. */
+export async function evaluateMilestones(child: ChildDoc) {
+  const [now, had, certs] = await Promise.all([earnedSoFar(child._id), Award.find({ childId: child._id }).distinct('achievementId'), Certificate.find({ childId: child._id }).distinct('kind')]);
+  const earned = now.achievements.filter((a) => !had.includes(a));
   const dupOk = (e: { code?: number }) => { if (e.code !== 11000) throw e; return null; };
   for (const achievementId of earned) await Award.create({ childId: child._id, achievementId }).catch(dupOk);
   const certificates = [];
-  for (const kind of earnedCertificates(records).filter((k) => !certs.includes(k))) {
+  for (const kind of now.certificates.filter((k) => !certs.includes(k))) {
     const c = await Certificate.create({ code: `AEN-${code(4)}-${code(4)}-${code(4)}`, childId: child._id, parentId: child.parentId, kind, title: CERTIFICATE_TITLES[kind], displayName: child.displayName, issuedAt: new Date() }).catch(dupOk);
     if (!c) continue;
     certificates.push({ code: c.code, title: c.title });
