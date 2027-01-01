@@ -31,12 +31,13 @@ export function LoginForm() {
 }
 
 export function RegisterForm() {
-  const [sent, setSent] = useState(''); const [failed, setFailed] = useState('');
+  const [sent, setSent] = useState(''); const [ready, setReady] = useState(false); const [failed, setFailed] = useState('');
   const f = useForm<RegisterInput>({ resolver: zodResolver(registerSchema) as never, defaultValues: { name: '', email: '', phone: '', password: '', marketingOptIn: false } });
   const e = f.formState.errors;
+  if (ready) return <><h1 className="display-2">You can sign in now</h1><p className="mt-4 text-lg">Use the email address and password you just entered. Keep the password somewhere safe, because we cannot send a reset link yet.</p><p className="mt-3 text-muted">If you already had an account, your old password still works.</p><ButtonLink href="/login?next=/parent/children" className="mt-7 self-start">Go to sign-in</ButtonLink></>;
   if (sent) return <><h1 className="display-2">Check your email</h1><p className="mt-4 text-lg">We sent a link to <strong className="break-all">{sent}</strong>. Open it to confirm your address, then sign in.</p><p className="mt-3 text-muted">It can take a minute or two. Look in your spam folder as well. If you already have an account, just sign in.</p><ButtonLink href="/login" className="mt-7 self-start">Go to sign-in</ButtonLink></>;
   return <><h1 className="display-2">Create a parent account</h1><p className="mt-2 text-muted">Three lessons are free, and you do not need a card. Already registered? <Link className={link} href="/login">Sign in</Link>.</p>
-    <form noValidate className="mt-7 space-y-5" onSubmit={f.handleSubmit(async (d) => { setFailed(''); try { await api('/auth/register', { body: d }); setSent(d.email); } catch (x) { setFailed(applyErrors(x, f.setError)); } })}>
+    <form noValidate className="mt-7 space-y-5" onSubmit={f.handleSubmit(async (d) => { setFailed(''); try { const r = await api<{ confirmByEmail: boolean }>('/auth/register', { body: d }); if (r.confirmByEmail) setSent(d.email); else setReady(true); } catch (x) { setFailed(applyErrors(x, f.setError)); } })}>
       <Field label="Your name" error={e.name?.message}><input className={inputClass} autoComplete="name" {...f.register('name')} /></Field>
       <Field label="Email address" error={e.email?.message}><input className={inputClass} type="email" autoComplete="email" {...f.register('email')} /></Field>
       <Field label="Phone number (optional)" hint="For help with payments. For example 0803 123 4567." error={e.phone?.message}><input className={inputClass} type="tel" autoComplete="tel" {...f.register('phone')} /></Field>

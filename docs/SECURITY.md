@@ -15,7 +15,7 @@
 | PINs | Six digits, hashed; easy ones refused; locked for 15 minutes after 5 mistakes |
 | Parent lock | 15 minutes after 8 wrong passwords |
 | Sessions | Random, stored as a hash, HTTP-only and Secure, changed daily. Staff 8 hours, parents 7 days, children 14 days |
-| Email links | One use. Confirmation 24 hours, password reset 1 hour |
+| Email links | One use. Confirmation 24 hours, password reset 1 hour. With `EMAIL_PROVIDER=off` none are made: addresses are unproven, so somebody could sign up with another person's address. Trial use only |
 | Registration and reset | Same answer whether or not the address exists |
 
 Four staff roles (super, curriculum, support, finance) have separate permissions, checked by the API on every request. Staff actions are written to an audit log that the site cannot edit.

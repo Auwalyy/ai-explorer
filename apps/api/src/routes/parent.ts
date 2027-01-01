@@ -27,7 +27,7 @@ async function confirmPassword(req: Request, password: string, field: string) {
 }
 async function recordConsent(req: Request, child: ChildDoc, c: z.output<typeof consentSchema>) {
   const paid = await Payment.exists({ parentId: pid(req), status: 'paid', amountKobo: { $gt: 0 } });
-  await Consent.create({ parentId: pid(req), childId: child._id, version: c.version, scopes: c.scopes, signedName: c.signedName, relationship: c.relationship, method: paid ? 'verified-email+password+payment' : 'verified-email+password', ipHash: hash(req.ip ?? ''), grantedAt: new Date() });
+  await Consent.create({ parentId: pid(req), childId: child._id, version: c.version, scopes: c.scopes, signedName: c.signedName, relationship: c.relationship, method: [...(req.auth!.user.emailVerifiedAt ? ['verified-email'] : []), 'password', ...(paid ? ['payment'] : [])].join('+'), ipHash: hash(req.ip ?? ''), grantedAt: new Date() });
   await audit(req, 'consent.granted', String(child._id), { version: c.version });
 }
 

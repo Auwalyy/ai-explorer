@@ -11,7 +11,8 @@ Vercel runs the website and passes API calls to Render, which runs the API. Both
 **Before you start**
 
 - **Atlas:** make a database user for the live site with a new password. Under Network Access allow `0.0.0.0/0`, because Render's addresses are shared. Use the database name `explorerkids`, never the one holding demo families.
-- **Resend:** an API key. Without your own domain, it delivers only to your own address, so parents cannot confirm their accounts.
+- **Email:** it starts off (`EMAIL_PROVIDER=off`), which is fine for a trial. Parents then use an account without confirming the address, and get no receipts, notices or password reset links. Before launch set `EMAIL_PROVIDER=resend`, `RESEND_API_KEY` and `EMAIL_FROM`; parents who joined earlier are then asked to confirm.
+- **Resend, when you turn email on:** an API key. Without your own domain, it delivers only to your own address, so parents cannot confirm their accounts.
 - **Paystack:** the secret key. A test key (`sk_test_`) lets you try checkout, but anyone with Paystack's public test card could then open the course free. Switch to the live key before telling people about the site. Left empty, checkout says payment is unavailable.
 
 **1. Render (API)**
@@ -111,6 +112,7 @@ Send traffic to the previous Cloud Run revision. Database changes so far only ad
 - [ ] Brand name checked for trademarks; support address works
 - [ ] Teachers have read the lessons, and children have tried them
 - [ ] One real ₦ payment, receipt, webhook and refund on the live site
+- [ ] `EMAIL_PROVIDER` is `resend`, not `off`
 - [ ] Confirmation and reset emails arrive in Gmail and Yahoo inboxes, not spam
 - [ ] Ebook downloads work from the real bucket, and the bucket is not public
 - [ ] Sign-in limits tested from two networks (`TRUST_PROXY`)

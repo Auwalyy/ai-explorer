@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { brand, changePasswordSchema, forgotSchema, learnerLoginSchema, loginSchema, profileSchema, registerSchema, resetSchema, can, PERMISSIONS } from '@aen/shared';
 import { burnPasswordCheck, hash, hashPassword, newToken, verifyPassword } from '../lib/crypto';
+import { emailOff } from '../env';
 import { sendEmail } from '../lib/email';
 import { ApiError, audit, hit, limit, parse } from '../lib/http';
 import { endSession, startSession } from '../lib/session';
@@ -17,10 +18,10 @@ async function issueToken(user: UserDoc, purpose: 'verify-email' | 'reset-passwo
   await Token.create({ tokenHash: hash(token), userId: user._id, purpose, expiresAt: new Date(Date.now() + ms) });
   return token;
 }
-const sendVerification = async (u: UserDoc) => sendEmail(u.email, 'verifyEmail', { name: u.name, token: await issueToken(u, 'verify-email', 24 * 60 * MIN) }, { userId: u._id });
+const sendVerification = async (u: UserDoc) => (emailOff() ? undefined : sendEmail(u.email, 'verifyEmail', { name: u.name, token: await issueToken(u, 'verify-email', 24 * 60 * MIN) }, { userId: u._id }));
 const consume = (raw: string, purpose: string) => Token.findOneAndDelete({ tokenHash: hash(raw), purpose: purpose as 'verify-email', expiresAt: { $gt: new Date() } });
 
-export const me = (u: UserDoc) => ({ id: String(u._id), name: u.name, email: u.email, phone: u.phone, role: u.role, emailVerified: !!u.emailVerifiedAt, marketingOptIn: !!u.marketingOptInAt, permissions: PERMISSIONS.filter((p) => can(u.role, p)) });
+export const me = (u: UserDoc) => ({ id: String(u._id), name: u.name, email: u.email, phone: u.phone, role: u.role, emailVerified: !!u.emailVerifiedAt || emailOff(), marketingOptIn: !!u.marketingOptInAt, permissions: PERMISSIONS.filter((p) => can(u.role, p)) });
 
 auth.post('/register', limit('register', 10, 3600), async (req, res) => {
   const d = parse(registerSchema, req.body);
@@ -34,7 +35,7 @@ auth.post('/register', limit('register', 10, 3600), async (req, res) => {
     const user = await User.create({ email: d.email, name: d.name, phone: d.phone ?? '', passwordHash: await hashPassword(d.password), role: 'parent', termsAcceptedAt: now, ...(d.marketingOptIn ? { marketingOptInAt: now } : {}) });
     await sendVerification(user);
   }
-  res.status(201).json({ ok: true });
+  res.status(201).json({ ok: true, confirmByEmail: !emailOff() });
 });
 
 auth.post('/verify-email', limit('verify', 30, 900), async (req, res) => {
@@ -108,6 +109,7 @@ auth.get('/me', (req, res) => {
 
 auth.post('/forgot-password', limit('forgot', 8, 900), async (req, res) => {
   const { email } = parse(forgotSchema, req.body);
+  if (emailOff()) throw new ApiError(503, 'email_off', 'We cannot send reset links yet. Please use the contact page and we will help you.');
   await hit(`forgot-account:${hash(email)}`, 3, 900);
   const user = await User.findOne({ email, status: 'active' });
   if (user) await sendEmail(user.email, 'resetPassword', { name: user.name, token: await issueToken(user, 'reset-password', 60 * MIN) }, { userId: user._id });

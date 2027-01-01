@@ -1,7 +1,7 @@
 import type { NextFunction, Request, Response } from 'express';
 import type { Types } from 'mongoose';
 import { can, type Permission } from '@aen/shared';
-import { isProd } from '../env';
+import { emailOff, isProd } from '../env';
 import { Child, Session, User, type ChildDoc, type SessionDoc, type UserDoc } from '../models';
 import { hash, newToken } from './crypto';
 import { ApiError, forbidden } from './http';
@@ -59,7 +59,7 @@ export function requireParent(req: Request, _res: Response, next: NextFunction) 
   next();
 }
 export function requireVerified(req: Request, _res: Response, next: NextFunction) {
-  if (!req.auth?.user.emailVerifiedAt) throw new ApiError(403, 'email_unverified', 'Please confirm your email address first.');
+  if (!emailOff() && !req.auth?.user.emailVerifiedAt) throw new ApiError(403, 'email_unverified', 'Please confirm your email address first.');
   next();
 }
 export function requireLearner(req: Request, _res: Response, next: NextFunction) {

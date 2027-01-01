@@ -18,7 +18,7 @@ const schema = z.object({
   /** Shared with the website. When set, the API answers only requests that came through it. */
   PROXY_SECRET: opt,
   LOG_LEVEL: z.string().default('info'),
-  EMAIL_PROVIDER: z.enum(['resend', 'outbox']).default('outbox'),
+  EMAIL_PROVIDER: z.enum(['resend', 'outbox', 'off']).default('outbox'),
   RESEND_API_KEY: opt,
   EMAIL_FROM: z.string().default('ExplorerKids <hello@example.com>'),
   PAYMENTS_PRIMARY: z.enum(['paystack', 'flutterwave', 'sandbox']).default('paystack'),
@@ -43,7 +43,7 @@ export function parseEnv(source: NodeJS.ProcessEnv): Env {
     if (e.SESSION_SECRET.length < 32 || e.SESSION_SECRET.startsWith('dev-only')) bad.push('SESSION_SECRET must be a random value of 32+ characters');
     if (e.PAYMENTS_SANDBOX || e.PAYMENTS_PRIMARY === 'sandbox') bad.push('Sandbox payments cannot be enabled in production');
     if (!e.WEB_ORIGIN.startsWith('https://')) bad.push('WEB_ORIGIN must use https');
-    if (e.EMAIL_PROVIDER === 'outbox') bad.push('EMAIL_PROVIDER must be a real provider');
+    if (e.EMAIL_PROVIDER === 'outbox') bad.push('EMAIL_PROVIDER must be resend or off (outbox keeps sign-in links readable in the database)');
     if (e.STORAGE_PROVIDER === 'local') bad.push('STORAGE_PROVIDER must be s3 or off (local disk is not durable)');
     if (e.PROXY_SECRET && e.PROXY_SECRET.length < 32) bad.push('PROXY_SECRET must be a random value of 32+ characters');
     if (source.RENDER && !e.PROXY_SECRET) bad.push('PROXY_SECRET is required on Render, because the API has a public address');
@@ -53,4 +53,6 @@ export function parseEnv(source: NodeJS.ProcessEnv): Env {
   return e;
 }
 export const env = parseEnv(process.env);
+/** With email off nobody can receive a link, so parents are not asked to confirm their address. */
+export const emailOff = () => env.EMAIL_PROVIDER === 'off';
 export const isProd = env.NODE_ENV === 'production';

@@ -1,6 +1,6 @@
 import type { Types } from 'mongoose';
 import { brand, formatDate, formatNaira } from '@aen/shared';
-import { env } from '../env';
+import { emailOff, env } from '../env';
 import { EmailMessage } from '../models';
 import { log } from './log';
 
@@ -33,6 +33,8 @@ export function render(m: Mail) {
 
 /** Records the message first, then tries to send. A dedupeKey makes repeats harmless. */
 export async function sendEmail<K extends keyof Templates>(to: string, template: K, data: Parameters<Templates[K]>[0], o: { userId?: Types.ObjectId; dedupeKey?: string } = {}) {
+  // Nothing is kept either: messages can hold sign-in links.
+  if (emailOff()) return;
   const r = render((templates[template] as (d: unknown) => Mail)(data));
   try {
     const m = await EmailMessage.create({ to, template, ...r, ...o });
@@ -61,6 +63,7 @@ async function deliver(id: Types.ObjectId) {
   await m.save();
 }
 export async function retryEmails() {
+  if (emailOff()) return;
   const due = await EmailMessage.find({ status: { $in: ['queued', 'sending'] }, nextAttemptAt: { $lte: new Date() } }).limit(20).select('_id');
   for (const m of due) await deliver(m._id);
 }

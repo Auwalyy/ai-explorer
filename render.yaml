@@ -19,9 +19,7 @@ services:
       - { key: PROXY_SECRET, generateValue: true } # copy this one to Vercel
       - { key: MONGODB_URI, sync: false }
       - { key: WEB_ORIGIN, sync: false } # https address of the Vercel site, no slash at the end
-      - { key: EMAIL_PROVIDER, value: resend }
-      - { key: RESEND_API_KEY, sync: false }
-      - { key: EMAIL_FROM, sync: false } # ExplorerKids <hello@your-domain>
+      - { key: EMAIL_PROVIDER, value: "off" } # before launch: resend, with RESEND_API_KEY and EMAIL_FROM
       - { key: NEXT_PUBLIC_SUPPORT_EMAIL, sync: false }
       - { key: PAYMENTS_PRIMARY, value: paystack }
       - { key: PAYSTACK_SECRET_KEY, sync: false }

@@ -27,7 +27,8 @@ describe('registration and sign-in', () => {
   it('gives the same answer for an address that is already registered', async () => {
     await newParent('dup@example.com');
     const r = await client().post('/auth/register', { name: 'Someone', email: 'dup@example.com', password: PASSWORD, isAdult: true, acceptTerms: true }).expect(201);
-    expect(r.body).toEqual({ ok: true });
+    const fresh = await client().post('/auth/register', { name: 'Someone', email: 'notdup@example.com', password: PASSWORD, isAdult: true, acceptTerms: true });
+    expect([r.status, r.body]).toEqual([fresh.status, fresh.body]);
     expect(await User.countDocuments({ email: 'dup@example.com' })).toBe(1);
   });
   it('locks an account after repeated wrong passwords', async () => {

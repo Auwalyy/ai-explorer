@@ -11,6 +11,7 @@ await mongoose.connect(env.MONGODB_URI, { serverSelectionTimeoutMS: 10_000 });
 await Promise.all(Object.values(mongoose.models).map((m) => m.createIndexes()));
 // Demo accounts have a published password, so they must never reach the live service.
 if (env.NODE_ENV === 'production' && (await User.exists({ email: /@demo\.example$/ }))) { log.fatal('this database holds demo accounts; use a separate database for the live service'); process.exit(1); }
+if (env.EMAIL_PROVIDER === 'off') log.warn('email is off: addresses are not confirmed, and no receipts or password links are sent');
 const server = createApp().listen(env.PORT, (e?: Error) => {
   // Express reports a failed start here too. Exit, so nobody mistakes another program on this port for the API.
   if (e) { log.fatal({ err: e, port: env.PORT }, 'api could not start'); process.exit(1); }
